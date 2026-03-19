@@ -1,0 +1,39 @@
+# agent-skills — Project Instructions
+
+This repository is a collection of reusable skills and agents for CLI agentic coding tools.
+
+## Directory Conventions
+
+| Path | Purpose |
+|------|---------|
+| `skills/<name>/skill.md` | Task-oriented instruction files |
+| `agents/<name>/agent.md` | Role-oriented agent definitions |
+| `skills/README.md` | Skill format specification |
+| `agents/README.md` | Agent format specification |
+
+## File Naming
+
+- Skills are always named `skill.md` inside their directory
+- Agents are always named `agent.md` inside their directory
+- Directory names use `lowercase-kebab-case`
+
+## How to Add a Skill
+
+1. Create `skills/<skill-name>/skill.md`
+2. Follow the template in `skills/README.md`
+3. Include sections: Description, When to Use, Instructions, Output Format, Examples
+4. Ensure the skill is self-contained — no external dependencies on other files unless explicitly referenced
+
+## How to Add an Agent
+
+1. Create `agents/<agent-name>/agent.md`
+2. Follow the template in `agents/README.md`
+3. Include sections: Description, Capabilities, Skills, Instructions, Constraints
+4. Reference any skills the agent depends on with relative paths
+
+## Standards
+
+- All skills and agents should be tool-agnostic where possible
+- Write for clarity — another human or AI should be able to follow the instructions cold
+- Be specific about inputs, outputs, and edge cases
+- Include at least one concrete example in every skill
