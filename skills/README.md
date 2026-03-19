@@ -5,10 +5,10 @@ A **skill** is a self-contained markdown file that instructs an AI agent how to 
 ## File Location
 
 ```
-skills/skill-<skill-name>/skill.md
+skills/skill-<skill-name>/SKILL.md
 ```
 
-Directory names use `lowercase-kebab-case` with a `skill-` prefix (e.g., `skill-port-to-crispy`). The file is always named `skill.md`.
+Directory names use `lowercase-kebab-case` with a `skill-` prefix (e.g., `skill-port-to-crispy`). The file is always named `SKILL.md` (uppercase, compatible with OpenCode).
 
 ## Required Sections
 

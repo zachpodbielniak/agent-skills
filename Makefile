@@ -3,7 +3,7 @@
 # Claude Code:  skills → ~/.claude/commands/<skill-name>.md (slash commands)
 #               agents → ~/.claude/agents/<agent-name>.md
 # OpenCode:     agents → ~/.config/opencode/agents/<agent-name>.md
-#               skills → ~/.config/opencode/skills/<skill-name>.md
+#               skills → ~/.config/opencode/skills/<skill-name>/SKILL.md
 #
 # All installs are symlinks — editing the source files updates everywhere.
 
@@ -20,7 +20,7 @@ OPENCODE_AGENTS := $(HOME)/.config/opencode/agents
 OPENCODE_SKILLS := $(HOME)/.config/opencode/skills
 
 # Discover all skills and agents (directory names only, skip README)
-SKILL_NAMES := $(notdir $(patsubst %/skill.md,%,$(wildcard $(SKILLS_DIR)/*/skill.md)))
+SKILL_NAMES := $(notdir $(patsubst %/SKILL.md,%,$(wildcard $(SKILLS_DIR)/*/SKILL.md)))
 AGENT_NAMES := $(notdir $(patsubst %/agent.md,%,$(wildcard $(AGENTS_DIR)/*/agent.md)))
 
 .PHONY: install install-skills install-agents \
@@ -50,15 +50,16 @@ install: install-skills install-agents ## Install everything
 install-skills: ## Install skills for all tools
 	@mkdir -p $(CLAUDE_COMMANDS) $(OPENCODE_SKILLS)
 	@for skill in $(SKILL_NAMES); do \
-		src="$(SKILLS_DIR)/$$skill/skill.md"; \
+		src="$(SKILLS_DIR)/$$skill/SKILL.md"; \
 		dst="$(CLAUDE_COMMANDS)/$$skill.md"; \
 		if [ -L "$$dst" ]; then rm -f "$$dst"; fi; \
 		ln -sf "$$src" "$$dst"; \
 		echo "  claude  /$$skill → $$src"; \
 	done
 	@for skill in $(SKILL_NAMES); do \
-		src="$(SKILLS_DIR)/$$skill/skill.md"; \
-		dst="$(OPENCODE_SKILLS)/$$skill.md"; \
+		mkdir -p "$(OPENCODE_SKILLS)/$$skill"; \
+		src="$(SKILLS_DIR)/$$skill/SKILL.md"; \
+		dst="$(OPENCODE_SKILLS)/$$skill/SKILL.md"; \
 		if [ -L "$$dst" ]; then rm -f "$$dst"; fi; \
 		ln -sf "$$src" "$$dst"; \
 		echo "  opencode skill $$skill → $$src"; \
@@ -84,7 +85,7 @@ install-agents: ## Install agents for all tools
 install-claude: ## Install skills and agents for Claude Code only
 	@mkdir -p $(CLAUDE_COMMANDS) $(CLAUDE_AGENTS)
 	@for skill in $(SKILL_NAMES); do \
-		src="$(SKILLS_DIR)/$$skill/skill.md"; \
+		src="$(SKILLS_DIR)/$$skill/SKILL.md"; \
 		dst="$(CLAUDE_COMMANDS)/$$skill.md"; \
 		if [ -L "$$dst" ]; then rm -f "$$dst"; fi; \
 		ln -sf "$$src" "$$dst"; \
@@ -108,8 +109,9 @@ install-opencode: ## Install skills and agents for OpenCode only
 		echo "  opencode agent $$agent → $$src"; \
 	done
 	@for skill in $(SKILL_NAMES); do \
-		src="$(SKILLS_DIR)/$$skill/skill.md"; \
-		dst="$(OPENCODE_SKILLS)/$$skill.md"; \
+		mkdir -p "$(OPENCODE_SKILLS)/$$skill"; \
+		src="$(SKILLS_DIR)/$$skill/SKILL.md"; \
+		dst="$(OPENCODE_SKILLS)/$$skill/SKILL.md"; \
 		if [ -L "$$dst" ]; then rm -f "$$dst"; fi; \
 		ln -sf "$$src" "$$dst"; \
 		echo "  opencode skill $$skill → $$src"; \
@@ -129,7 +131,7 @@ uninstall-skills: ## Uninstall skills from all tools
 		if [ -L "$$dst" ]; then rm -f "$$dst"; echo "  removed $$dst"; fi; \
 	done
 	@for skill in $(SKILL_NAMES); do \
-		dst="$(OPENCODE_SKILLS)/$$skill.md"; \
+		dst="$(OPENCODE_SKILLS)/$$skill/SKILL.md"; \
 		if [ -L "$$dst" ]; then rm -f "$$dst"; echo "  removed $$dst"; fi; \
 	done
 
@@ -167,7 +169,7 @@ list-skills: ## List installed skills
 	@echo "  OpenCode ($(OPENCODE_SKILLS)):"
 	@found=0; \
 	for skill in $(SKILL_NAMES); do \
-		dst="$(OPENCODE_SKILLS)/$$skill.md"; \
+		dst="$(OPENCODE_SKILLS)/$$skill/SKILL.md"; \
 		if [ -L "$$dst" ]; then \
 			echo "    $$skill → $$(readlink -f "$$dst")"; \
 			found=1; \

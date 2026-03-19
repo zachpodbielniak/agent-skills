@@ -35,7 +35,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 
 3. **Create the directory and file:**
    ```
-   skills/skill-<skill-name>/skill.md
+   skills/skill-<skill-name>/SKILL.md
    ```
 
 4. **Write the skill file** using the template below. Every section is required unless marked optional.
@@ -105,7 +105,7 @@ description: >
 
 ## Output Format
 
-- Creates `skills/skill-<skill-name>/skill.md`
+- Creates `skills/skill-<skill-name>/SKILL.md`
 - File follows the template above with all required sections populated
 - Content is self-contained and tool-agnostic
 
@@ -115,7 +115,7 @@ description: >
 
 **Input:** "Create a skill for writing conventional commit messages"
 
-**Result:** Creates `skills/skill-git-commit-message/skill.md` with:
+**Result:** Creates `skills/skill-git-commit-message/SKILL.md` with:
 - Description of conventional commits format
 - Instructions for analyzing staged changes
 - Template for generating the commit message

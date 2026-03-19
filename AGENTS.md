@@ -6,14 +6,14 @@ This repository is a collection of reusable skills and agents for CLI agentic co
 
 | Path | Purpose |
 |------|---------|
-| `skills/skill-<name>/skill.md` | Task-oriented instruction files |
+| `skills/skill-<name>/SKILL.md` | Task-oriented instruction files |
 | `agents/agent-<name>/agent.md` | Role-oriented agent definitions |
 | `skills/README.md` | Skill format specification |
 | `agents/README.md` | Agent format specification |
 
 ## File Naming
 
-- Skills are always named `skill.md` inside their directory
+- Skills are always named `SKILL.md` inside their directory (uppercase for OpenCode compatibility)
 - Agents are always named `agent.md` inside their directory
 - Skill directory names use `skill-` prefix: `skill-<name>`
 - Agent directory names use `agent-` prefix: `agent-<name>`
@@ -21,7 +21,7 @@ This repository is a collection of reusable skills and agents for CLI agentic co
 
 ## How to Add a Skill
 
-1. Create `skills/skill-<skill-name>/skill.md`
+1. Create `skills/skill-<skill-name>/SKILL.md`
 2. Follow the template in `skills/README.md`
 3. Include YAML frontmatter with `name` and `description` fields (used by tools for command discovery)
 4. Include sections: Description, When to Use, Instructions, Output Format, Examples
