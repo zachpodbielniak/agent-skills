@@ -5,14 +5,27 @@ A **skill** is a self-contained markdown file that instructs an AI agent how to 
 ## File Location
 
 ```
-skills/<skill-name>/skill.md
+skills/skill-<skill-name>/skill.md
 ```
 
-Directory names use `lowercase-kebab-case`. The file is always named `skill.md`.
+Directory names use `lowercase-kebab-case` with a `skill-` prefix (e.g., `skill-port-to-crispy`). The file is always named `skill.md`.
 
 ## Required Sections
 
 Every skill file must include these sections:
+
+### 0. YAML Frontmatter
+
+```markdown
+---
+name: skill-<skill-name>
+description: >
+  Brief description of what this skill does and when to trigger it.
+  Used by tools like Claude Code for command discovery and matching.
+---
+```
+
+The `name` field must match the directory name. The `description` field should include trigger keywords — phrases or terms that help the tool decide when this skill is relevant.
 
 ### 1. Title and Description
 

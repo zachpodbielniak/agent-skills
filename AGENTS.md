@@ -6,8 +6,8 @@ This repository is a collection of reusable skills and agents for CLI agentic co
 
 | Path | Purpose |
 |------|---------|
-| `skills/<name>/skill.md` | Task-oriented instruction files |
-| `agents/<name>/agent.md` | Role-oriented agent definitions |
+| `skills/skill-<name>/skill.md` | Task-oriented instruction files |
+| `agents/agent-<name>/agent.md` | Role-oriented agent definitions |
 | `skills/README.md` | Skill format specification |
 | `agents/README.md` | Agent format specification |
 
@@ -15,18 +15,21 @@ This repository is a collection of reusable skills and agents for CLI agentic co
 
 - Skills are always named `skill.md` inside their directory
 - Agents are always named `agent.md` inside their directory
-- Directory names use `lowercase-kebab-case`
+- Skill directory names use `skill-` prefix: `skill-<name>`
+- Agent directory names use `agent-` prefix: `agent-<name>`
+- Names after the prefix use `lowercase-kebab-case`
 
 ## How to Add a Skill
 
-1. Create `skills/<skill-name>/skill.md`
+1. Create `skills/skill-<skill-name>/skill.md`
 2. Follow the template in `skills/README.md`
-3. Include sections: Description, When to Use, Instructions, Output Format, Examples
-4. Ensure the skill is self-contained — no external dependencies on other files unless explicitly referenced
+3. Include YAML frontmatter with `name` and `description` fields (used by tools for command discovery)
+4. Include sections: Description, When to Use, Instructions, Output Format, Examples
+5. Ensure the skill is self-contained — no external dependencies on other files unless explicitly referenced
 
 ## How to Add an Agent
 
-1. Create `agents/<agent-name>/agent.md`
+1. Create `agents/agent-<agent-name>/agent.md`
 2. Follow the template in `agents/README.md`
 3. Include sections: Description, Capabilities, Skills, Instructions, Constraints
 4. Reference any skills the agent depends on with relative paths

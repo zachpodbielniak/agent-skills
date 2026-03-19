@@ -1,3 +1,13 @@
+---
+name: skill-port-to-crispy
+description: >
+  Port Python scripts to crispy C scripts using GLib/GObject conventions.
+  Trigger when asked to port, convert, rewrite, or translate Python to C,
+  when creating new crispy C scripts, or when the user mentions "crispy",
+  "C script", "port to C", or "GLib C script". Also trigger when refactoring
+  existing crispy C files.
+---
+
 # Skill: Port to Crispy
 
 Port Python scripts to single-file crispy C scripts using GLib/GObject conventions. Crispy compiles and caches `.c` files on the fly — scripts execute like Python but run as native C. This skill covers the complete translation from Python idioms to GLib equivalents, including type mapping, pattern mapping, memory management, and common gotchas. Derived from porting 10,000+ line Python CLI tools to crispy C.

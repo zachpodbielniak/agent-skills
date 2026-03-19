@@ -1,3 +1,11 @@
+---
+name: skill-agent-writer
+description: >
+  Create new agent definition files following the agent-skills standard format.
+  Trigger when asked to create, write, or define a new agent, or when a
+  recurring role or specialty needs to be formalized as a reusable agent persona.
+---
+
 # Skill: Agent Writer
 
 Creates well-structured agent definition files following the agent-skills standard format. Use this skill to define specialized agent personas with clear capabilities, boundaries, and skill dependencies.
@@ -22,16 +30,16 @@ Creates well-structured agent definition files following the agent-skills standa
    - What skills (if any) should it use?
    - What should it explicitly NOT do?
 
-2. **Choose a name.** Use `lowercase-kebab-case`. The name should be:
-   - Role-oriented: `code-reviewer` not `reviewer`
-   - Specific: `python-test-writer` not `test-writer` (unless it's truly language-agnostic)
+2. **Choose a name.** Use `lowercase-kebab-case` with an `agent-` prefix. The name should be:
+   - Role-oriented: `agent-code-reviewer` not `agent-reviewer`
+   - Specific: `agent-python-test-writer` not `agent-test-writer` (unless it's truly language-agnostic)
    - Unique within the `agents/` directory
 
 3. **Identify skill dependencies.** Check `skills/` for existing skills the agent should use. List them with relative paths. If the agent needs a skill that doesn't exist yet, note it — the user may want to create it first.
 
 4. **Create the directory and file:**
    ```
-   agents/<agent-name>/agent.md
+   agents/agent-<agent-name>/agent.md
    ```
 
 5. **Write the agent file** using the template below. Every section is required.
@@ -61,7 +69,7 @@ What this agent can do:
 ## Skills
 
 Skills this agent uses:
-- `skills/<skill-name>/skill.md` — <when/how it uses this skill>
+- `skills/skill-<skill-name>/skill.md` — <when/how it uses this skill>
 
 ## Tools
 
@@ -89,7 +97,7 @@ Hard boundaries:
 
 ## Output Format
 
-- Creates `agents/<agent-name>/agent.md`
+- Creates `agents/agent-<agent-name>/agent.md`
 - File follows the template above with all required sections populated
 - Skill references use relative paths from the repo root
 - Agent definition is focused on a single specialty
@@ -100,15 +108,15 @@ Hard boundaries:
 
 **Input:** "Create an agent that reviews pull requests for code quality"
 
-**Result:** Creates `agents/code-reviewer/agent.md` with:
+**Result:** Creates `agents/agent-code-reviewer/agent.md` with:
 - Capabilities: reads diffs, checks style, identifies bugs, suggests improvements
-- Skills: references `skills/git-commit-message/skill.md` if it exists
+- Skills: references `skills/skill-git-commit-message/skill.md` if it exists
 - Instructions: read the diff, check for common issues, provide structured feedback
 - Constraints: never pushes code, never approves without listing findings, stays within the diff scope
 
 ## Constraints
 
-- Only create files under `agents/` — never modify files outside that directory
+- Only create files under `agents/` — directory names must be prefixed with `agent-`
 - Never overwrite an existing agent without user confirmation
 - Every agent must have at least one constraint defined — unbounded agents are dangerous
 - Skill references must point to skills that exist (or are being created in the same session)

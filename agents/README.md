@@ -5,10 +5,10 @@ An **agent** is a markdown file that defines a specialized agent persona with sp
 ## File Location
 
 ```
-agents/<agent-name>/agent.md
+agents/agent-<agent-name>/agent.md
 ```
 
-Directory names use `lowercase-kebab-case`. The file is always named `agent.md`.
+Directory names use `lowercase-kebab-case` with an `agent-` prefix (e.g., `agent-skill-writer`). The file is always named `agent.md`.
 
 ## Required Sections
 
@@ -38,7 +38,7 @@ What this agent can do:
 ## Skills
 
 Skills this agent uses (relative paths from repo root):
-- `skills/<skill-name>/skill.md` — brief description of how/when it's used
+- `skills/skill-<skill-name>/skill.md` — brief description of how/when it's used
 ```
 
 If the agent doesn't use any skills, include the section with "None — this agent operates from its own instructions."

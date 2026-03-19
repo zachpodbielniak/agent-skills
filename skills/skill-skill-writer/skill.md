@@ -1,3 +1,11 @@
+---
+name: skill-skill-writer
+description: >
+  Create new skill files following the agent-skills standard format.
+  Trigger when asked to create, write, or bootstrap a new skill, or when
+  a repeatable task needs to be formalized into a reusable skill file.
+---
+
 # Skill: Skill Writer
 
 Creates well-structured skill files following the agent-skills standard format. This is the meta-skill — use it to bootstrap new skills that are self-contained, well-documented, and follow project conventions.
@@ -27,7 +35,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 
 3. **Create the directory and file:**
    ```
-   skills/<skill-name>/skill.md
+   skills/skill-<skill-name>/skill.md
    ```
 
 4. **Write the skill file** using the template below. Every section is required unless marked optional.
@@ -43,6 +51,13 @@ Creates well-structured skill files following the agent-skills standard format. 
 ## Template
 
 ```markdown
+---
+name: skill-<skill-name>
+description: >
+  Brief description of what this skill does and when to trigger it.
+  Include keywords that help tools match this skill to user requests.
+---
+
 # Skill: <Skill Name>
 
 <One paragraph: what this skill does, who it's for, and why it exists.>
@@ -90,7 +105,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 
 ## Output Format
 
-- Creates `skills/<skill-name>/skill.md`
+- Creates `skills/skill-<skill-name>/skill.md`
 - File follows the template above with all required sections populated
 - Content is self-contained and tool-agnostic
 
@@ -100,7 +115,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 
 **Input:** "Create a skill for writing conventional commit messages"
 
-**Result:** Creates `skills/git-commit-message/skill.md` with:
+**Result:** Creates `skills/skill-git-commit-message/skill.md` with:
 - Description of conventional commits format
 - Instructions for analyzing staged changes
 - Template for generating the commit message
@@ -109,7 +124,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 
 ## Constraints
 
-- Only create files under `skills/` — never modify files outside that directory
+- Only create files under `skills/` — directory names must be prefixed with `skill-`
 - Never overwrite an existing skill without user confirmation
 - Always include at least one concrete example — no placeholder text
 - Keep skills tool-agnostic unless the skill is inherently tool-specific
