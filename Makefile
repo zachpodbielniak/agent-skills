@@ -1,6 +1,7 @@
 # agent-skills — install/uninstall skills and agents for Claude Code & OpenCode
 #
 # Claude Code:  skills → ~/.claude/commands/<skill-name>.md (slash commands)
+#               agents → ~/.claude/agents/<agent-name>.md
 # OpenCode:     agents → ~/.config/opencode/agents/<agent-name>.md
 #               skills → ~/.config/opencode/skills/<skill-name>.md
 #
@@ -14,6 +15,7 @@ AGENTS_DIR := $(REPO_DIR)/agents
 
 # Target directories
 CLAUDE_COMMANDS := $(HOME)/.claude/commands
+CLAUDE_AGENTS   := $(HOME)/.claude/agents
 OPENCODE_AGENTS := $(HOME)/.config/opencode/agents
 OPENCODE_SKILLS := $(HOME)/.config/opencode/skills
 
@@ -37,8 +39,8 @@ install: install-claude install-opencode ## Install skills/agents for all tools
 	@echo ""
 	@echo "Done. Installed $(words $(SKILL_NAMES)) skill(s), $(words $(AGENT_NAMES)) agent(s)."
 
-install-claude: ## Install skills as Claude Code slash commands
-	@mkdir -p $(CLAUDE_COMMANDS)
+install-claude: ## Install skills and agents for Claude Code
+	@mkdir -p $(CLAUDE_COMMANDS) $(CLAUDE_AGENTS)
 	@for skill in $(SKILL_NAMES); do \
 		src="$(SKILLS_DIR)/$$skill/skill.md"; \
 		dst="$(CLAUDE_COMMANDS)/$$skill.md"; \
@@ -47,6 +49,15 @@ install-claude: ## Install skills as Claude Code slash commands
 		fi; \
 		ln -sf "$$src" "$$dst"; \
 		echo "  claude  /$$skill → $$src"; \
+	done
+	@for agent in $(AGENT_NAMES); do \
+		src="$(AGENTS_DIR)/$$agent/agent.md"; \
+		dst="$(CLAUDE_AGENTS)/$$agent.md"; \
+		if [ -L "$$dst" ]; then \
+			rm -f "$$dst"; \
+		fi; \
+		ln -sf "$$src" "$$dst"; \
+		echo "  claude  agent $$agent → $$src"; \
 	done
 
 install-opencode: ## Install agents and skills for OpenCode
@@ -79,6 +90,14 @@ uninstall: ## Remove all installed symlinks
 			echo "  removed $$dst"; \
 		fi; \
 	done
+	@echo "Removing Claude Code agents..."
+	@for agent in $(AGENT_NAMES); do \
+		dst="$(CLAUDE_AGENTS)/$$agent.md"; \
+		if [ -L "$$dst" ]; then \
+			rm -f "$$dst"; \
+			echo "  removed $$dst"; \
+		fi; \
+	done
 	@echo "Removing OpenCode agents..."
 	@for agent in $(AGENT_NAMES); do \
 		dst="$(OPENCODE_AGENTS)/$$agent.md"; \
@@ -105,6 +124,18 @@ list: ## List installed symlinks and their targets
 		if [ -L "$$dst" ]; then \
 			target=$$(readlink -f "$$dst"); \
 			echo "  /$$skill → $$target"; \
+			found=1; \
+		fi; \
+	done; \
+	[ "$$found" = "0" ] && echo "  (none installed)" || true
+	@echo ""
+	@echo "=== Claude Code agents ($(CLAUDE_AGENTS)) ==="
+	@found=0; \
+	for agent in $(AGENT_NAMES); do \
+		dst="$(CLAUDE_AGENTS)/$$agent.md"; \
+		if [ -L "$$dst" ]; then \
+			target=$$(readlink -f "$$dst"); \
+			echo "  $$agent → $$target"; \
 			found=1; \
 		fi; \
 	done; \
