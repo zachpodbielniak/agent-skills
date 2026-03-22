@@ -8,13 +8,13 @@ Works with [Claude Code](https://claude.com/claude-code) (`CLAUDE.md`, `skills/`
 
 A **skill** is a self-contained markdown file that instructs an AI agent how to perform a specific task. Skills are task-oriented — they define *what* to do and *how* to do it.
 
-Skills live in `skills/<skill-name>/skill.md`.
+Skills live in `skills/skill-<name>/SKILL.md`.
 
 ## What Are Agents?
 
 An **agent** is a markdown file that defines a specialized agent persona with specific capabilities and constraints. Agents are role-oriented — they define *who* the agent is and *what it can do*.
 
-Agents live in `agents/<agent-name>/agent.md`.
+Agents live in `agents/agent-<name>/agent.md`.
 
 Agents may reference skills they depend on.
 
@@ -22,20 +22,28 @@ Agents may reference skills they depend on.
 
 ```
 agent-skills/
-├── LICENSE                    AGPLv3
-├── README.md                  This file
-├── CLAUDE.md                  Claude Code entry point (includes AGENTS.md)
-├── AGENTS.md                  OpenCode entry point / main instructions
+├── LICENSE                           AGPLv3
+├── README.md                         This file
+├── CLAUDE.md                         Claude Code entry point (includes AGENTS.md)
+├── AGENTS.md                         OpenCode entry point / main instructions
 ├── skills/
-│   ├── README.md              Skill format specification
-│   ├── skill-writer/
-│   │   └── skill.md           Meta-skill: writes new skills
-│   └── agent-writer/
-│       └── skill.md           Skill: writes new agents
+│   ├── README.md                     Skill format specification
+│   ├── skill-skill-writer/           Meta-skill: writes new skills
+│   ├── skill-agent-writer/           Skill: writes new agents
+│   ├── skill-gobject-type/           Generate GObject type boilerplate
+│   ├── skill-gobject-interface/      Generate GInterface declarations
+│   ├── skill-gtest-scaffold/         Generate GTest test scaffolds
+│   ├── skill-makefile-template/      Generate three-file Makefile system
+│   ├── skill-new-c-project/          Scaffold complete GLib/GObject C projects
+│   ├── skill-mcp-server/             Generate MCP server skeletons
+│   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
+│   ├── skill-port-to-crispy/         Port Python scripts to crispy C
+│   └── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
 └── agents/
-    ├── README.md              Agent format specification
-    └── skill-writer/
-        └── agent.md           Agent: specializes in writing skills
+    ├── README.md                     Agent format specification
+    ├── agent-skill-writer/           Agent: specializes in writing skills
+    ├── agent-code-reviewer/          Agent: reviews code for quality
+    └── agent-test-writer/            Agent: writes tests
 ```
 
 ## Usage
@@ -50,7 +58,7 @@ Copy the `skills/` and/or `agents/` directories (or individual entries) into you
 git submodule add git@gitlab.com:zachpodbielniak/agent-skills.git agent-skills
 ```
 
-Then reference paths like `agent-skills/skills/skill-writer/skill.md` from your project's instructions.
+Then reference paths like `agent-skills/skills/skill-skill-writer/SKILL.md` from your project's instructions.
 
 **Option C — Cherry-pick:**
 
@@ -58,11 +66,12 @@ Browse the collection, copy individual skill/agent files that are useful to you.
 
 ## Contributing
 
-1. Skills go in `skills/<skill-name>/skill.md` — see `skills/README.md` for the format spec
-2. Agents go in `agents/<agent-name>/agent.md` — see `agents/README.md` for the format spec
-3. Use lowercase-kebab-case for directory names
-4. Each skill/agent must be self-contained — include all context needed
-5. Keep files tool-agnostic where possible
+1. Skills go in `skills/skill-<name>/SKILL.md` — see `skills/README.md` for the format spec
+2. Agents go in `agents/agent-<name>/agent.md` — see `agents/README.md` for the format spec
+3. Use `skill-` prefix for skill dirs, `agent-` prefix for agent dirs
+4. Use lowercase-kebab-case for names after the prefix
+5. Each skill/agent must be self-contained — include all context needed
+6. Keep files tool-agnostic where possible
 
 ## License
 
