@@ -1,5 +1,6 @@
 ---
 name: skill-gitctl
+upstream_commit: 35ed3a8
 description: >
   Use gitctl to manage git repositories across GitHub, GitLab, Forgejo, and Gitea
   from a single CLI. Trigger when managing PRs, issues, repos, releases, mirrors,
@@ -309,7 +310,7 @@ gitctl issue browse 42                      # Open in browser
 | `edit` | `repo edit [flags]` | Edit repository settings |
 | `fork` | `repo fork [owner/repo]` | Fork a repository |
 | `clone` | `repo clone <owner/repo>` | Clone a repository |
-| `delete` | `repo delete <name>` | Delete a repository |
+| `delete` | `repo delete <name> --yes` | Delete a repository (requires `--yes`) |
 | `browse` | `repo browse` | Open repo in browser |
 | `star` | `repo star` | Star/favourite the repository |
 | `unstar` | `repo unstar` | Remove star from repository |
@@ -329,6 +330,28 @@ gitctl issue browse 42                      # Open in browser
 | `--private` | Create as private |
 | `--description TEXT` | Repository description |
 
+**Delete flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
+
+**Migrate flags:**
+
+| Flag | Short | Description | Default |
+|------|-------|-------------|---------|
+| `--to FORGE` | | Target forge: `github`, `gitlab`, `forgejo`, `gitea` | (required) |
+| `--owner OWNER` | `-o` | Owner/org on the target forge | same as source URL owner |
+| `--mirror-to` | | Create destination repo and add push mirror from source | |
+| `--mirror-back` | | Add push mirror on target pointing back to source (skips repo creation) | |
+
+**Migrate behavior:**
+- The source URL is the current repo's remote (or `--repo` override)
+- By default, the migrated repo is created under the same owner as the source URL. Use `--owner` to override
+- `--mirror-to` creates the destination repo on the target forge, then configures a push mirror from the source forge to push to it
+- `--mirror-back` skips destination repo creation (the source repo already exists) and directly adds a push mirror API call on the target forge pointing back to the source. It auto-detects the source forge token from environment variables (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `FORGEJO_TOKEN`, `GITEA_TOKEN`)
+- `--dry-run` bypasses the `--yes` requirement on delete operations
+
 ```bash
 gitctl repo list                            # List your repos
 gitctl repo list --visibility private       # Only private repos
@@ -338,7 +361,14 @@ gitctl repo fork user/project               # Fork a repo
 gitctl repo clone user/project              # Clone a repo
 gitctl repo browse                          # Open in browser
 gitctl repo star                            # Star current repo
-gitctl repo delete myproject                # Delete (use with caution)
+gitctl repo delete myproject --yes          # Delete (--yes required)
+gitctl repo delete myproject                # ERROR: missing --yes flag
+
+# Migrate repo to another forge
+gitctl repo migrate --to forgejo            # Migrate (owner from source URL)
+gitctl repo migrate --to forgejo --owner other-org  # Override destination owner
+gitctl repo migrate --to forgejo --mirror-to        # Create + set up push mirror
+gitctl repo migrate --to forgejo --mirror-back      # Push mirror back (no repo creation)
 ```
 
 ---
@@ -350,7 +380,7 @@ gitctl repo delete myproject                # Delete (use with caution)
 | `list` | `release list` | List releases |
 | `get` | `release get <tag>` | View a release |
 | `create` | `release create <tag> [flags]` | Create a release |
-| `delete` | `release delete <tag>` | Delete a release |
+| `delete` | `release delete <tag> --yes` | Delete a release (requires `--yes`) |
 
 **Create flags:**
 
@@ -361,12 +391,18 @@ gitctl repo delete myproject                # Delete (use with caution)
 | `--draft` | Create as draft |
 | `--prerelease` | Mark as pre-release |
 
+**Delete flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
+
 ```bash
 gitctl release list                         # List releases
 gitctl release get v1.0.0                   # View release
 gitctl release create v1.0.0 --title "1.0"  # Create release
 gitctl release create v2.0.0-rc1 --prerelease --title "2.0 RC1"
-gitctl release delete v0.9.0                # Delete release
+gitctl release delete v0.9.0 --yes          # Delete release (--yes required)
 ```
 
 ---
@@ -378,15 +414,21 @@ gitctl release delete v0.9.0                # Delete release
 | `list` | `mirror list` | List push mirrors |
 | `get` | `mirror get <mirror_id>` | View mirror details |
 | `add` | `mirror add [flags]` | Create a push mirror |
-| `remove` | `mirror remove <mirror_id>` | Delete a mirror |
+| `remove` | `mirror remove <mirror_id> --yes` | Delete a mirror (requires `--yes`) |
 | `sync` | `mirror sync [flags]` | Trigger mirror synchronization |
+
+**Remove flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm removal (required for destructive operation) |
 
 ```bash
 gitctl mirror list                          # List mirrors
 gitctl mirror get 42                        # View mirror #42
 gitctl mirror add --push-url https://github.com/user/repo.git
 gitctl mirror sync                          # Trigger sync
-gitctl mirror remove 42                     # Delete mirror
+gitctl mirror remove 42 --yes               # Delete mirror (--yes required)
 ```
 
 ---
@@ -444,7 +486,7 @@ gitctl commit get abc123f                   # View specific commit
 |------|-------|-------------|
 | `list` | `label list` | List labels |
 | `create` | `label create <name> [flags]` | Create a label |
-| `delete` | `label delete <name>` | Delete a label |
+| `delete` | `label delete <name> --yes` | Delete a label (requires `--yes`) |
 
 **Create flags:**
 
@@ -453,10 +495,16 @@ gitctl commit get abc123f                   # View specific commit
 | `--color COLOR` | Hex color (e.g., `ff0000`) |
 | `--description TEXT` | Label description |
 
+**Delete flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
+
 ```bash
 gitctl label list                           # List all labels
 gitctl label create bug --color ff0000 --description "Bug reports"
-gitctl label delete stale                   # Delete label
+gitctl label delete stale --yes             # Delete label (--yes required)
 ```
 
 ---
@@ -481,7 +529,7 @@ gitctl notification read                    # Mark all read
 |------|-------|-------------|
 | `list` | `key list` | List SSH/deploy keys |
 | `add` | `key add [flags]` | Add a key |
-| `remove` | `key remove <key_id>` | Remove a key |
+| `remove` | `key remove <key_id> --yes` | Remove a key (requires `--yes`) |
 
 **Add flags:**
 
@@ -490,10 +538,16 @@ gitctl notification read                    # Mark all read
 | `--title TEXT` | Key title/label |
 | `--key TEXT` | Public key content |
 
+**Remove flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm removal (required for destructive operation) |
+
 ```bash
 gitctl key list                             # List keys
 gitctl key add --title "CI" --key "ssh-ed25519 AAAA..."
-gitctl key remove 42                        # Remove key #42
+gitctl key remove 42 --yes                  # Remove key #42 (--yes required)
 ```
 
 ---
@@ -505,7 +559,7 @@ gitctl key remove 42                        # Remove key #42
 | `list` | `webhook list` | List webhooks |
 | `get` | `webhook get <id>` | View webhook details |
 | `create` | `webhook create [flags]` | Create a webhook |
-| `delete` | `webhook delete <id>` | Delete a webhook |
+| `delete` | `webhook delete <id> --yes` | Delete a webhook (requires `--yes`) |
 
 **Create flags:**
 
@@ -514,11 +568,17 @@ gitctl key remove 42                        # Remove key #42
 | `--url URL` | Webhook delivery URL |
 | `--events EVENTS` | Comma-separated event types |
 
+**Delete flags:**
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
+
 ```bash
 gitctl webhook list                         # List webhooks
 gitctl webhook get 5                        # View webhook #5
 gitctl webhook create --url https://example.com/hook --events push,pr
-gitctl webhook delete 5                     # Delete webhook
+gitctl webhook delete 5 --yes               # Delete webhook (--yes required)
 ```
 
 ---
@@ -701,10 +761,15 @@ gitctl ic --title "Bug"       # issue create --title "Bug"
 ### Previewing destructive operations
 
 ```bash
-# Always dry-run before destructive actions
+# Dry-run bypasses the --yes requirement
 gitctl --dry-run repo delete myproject
 gitctl --dry-run pr merge 123
 gitctl --dry-run release delete v0.1.0
+
+# Without dry-run, destructive operations require --yes
+gitctl repo delete myproject --yes
+gitctl release delete v0.1.0 --yes
+gitctl mirror remove 42 --yes
 ```
 
 ### Raw API access
@@ -741,7 +806,7 @@ gitctl pr list    # uses glab automatically
 
 ## Constraints
 
-- **Never run destructive gitctl commands** (`repo delete`, `release delete`, `key remove`, `webhook delete`, `mirror remove`) without user confirmation or `--dry-run` first
+- **All destructive gitctl commands** (`repo delete`, `release delete`, `label delete`, `key remove`, `webhook delete`, `mirror remove`) require the `--yes` / `-y` flag. Without it, gitctl prints a warning and exits with error code 1. `--dry-run` bypasses the `--yes` requirement. Always confirm with the user before passing `--yes`
 - gitctl requires an authenticated forge CLI tool -- if `gh`/`glab`/`fj`/`tea` is not authenticated, commands will fail with the underlying tool's auth error
 - The `commit` command uses local git directly and does not go through the forge backend
 - The `status` and `completion` commands do not follow the noun-verb pattern
