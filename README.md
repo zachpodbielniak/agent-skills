@@ -38,7 +38,8 @@ agent-skills/
 │   ├── skill-mcp-server/             Generate MCP server skeletons
 │   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C
-│   └── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
+│   ├── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
+│   └── skill-bootstrap-libreclaw-agent/  Load a libreclaw persona + agent_memories
 └── agents/
     ├── README.md                     Agent format specification
     ├── agent-skill-writer/           Agent: specializes in writing skills
