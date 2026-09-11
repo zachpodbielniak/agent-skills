@@ -1,12 +1,7 @@
 ---
 name: skill-suno-lyrics
 description: >
-  Generate Suno AI song lyrics, a style prompt, and candidate song names from
-  the context of a project (codebase, README, docs, commit history, or a topic
-  description). Handles TTS-safe annunciation for acronyms, technical terms,
-  and unusual pronunciations. Trigger when the user asks to write a song,
-  generate Suno lyrics, make a track about a project, "turn this codebase into
-  a song", or mentions "suno", "song lyrics", "anthem", or "theme song".
+  Write Suno lyrics, a style prompt, and song titles from a project or topic, with TTS-safe pronunciation. Use for "Suno", "write a song", "anthem", "theme song", or "turn this codebase into a song".
 ---
 
 # Skill: Suno Lyrics Generator

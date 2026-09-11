@@ -1,9 +1,7 @@
 ---
 name: skill-dotfiles-script
 description: >
-  Create new scripts following dotfiles conventions — bash, Python, or C/crispy.
-  Trigger when adding scripts to dotfiles, creating CLI tools, or writing
-  utility scripts with proper argument parsing, license headers, and help output.
+  Create Bash, Python, or crispy C scripts following dotfiles conventions. Use when adding CLI utilities to dotfiles, with argument parsing, help examples, and license output.
 ---
 
 # Skill: Dotfiles Script Generator

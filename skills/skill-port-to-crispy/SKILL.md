@@ -1,11 +1,7 @@
 ---
 name: skill-port-to-crispy
 description: >
-  Port Python scripts to crispy C scripts using GLib/GObject conventions.
-  Trigger when asked to port, convert, rewrite, or translate Python to C,
-  when creating new crispy C scripts, or when the user mentions "crispy",
-  "C script", "port to C", or "GLib C script". Also trigger when refactoring
-  existing crispy C files.
+  Port Python scripts to crispy C with GLib/GObject conventions. Use for "port to C", "GLib C script", creating crispy scripts, or refactoring existing crispy code.
 ---
 
 # Skill: Port to Crispy
@@ -48,473 +44,99 @@ Consult the **Reference** section below for specific translation patterns at eac
 
 ## Reference
 
+
 ### What is Crispy
 
-Crispy is a C script runner. It reads a `CRISPY_PARAMS` define from the source, compiles with `gcc`, caches the binary by content hash, and executes it. Scripts use `#!/usr/bin/env crispy` as their shebang. A thin bash wrapper (no extension) delegates to the `.c` file:
-
-```bash
-#!/bin/bash
-exec "$(dirname "$(realpath "$0")")/my_tool.c" "$@"
-```
-
-Scripts are **single-file, self-contained** — no separate headers or compilation units. All code lives in one `.c` file.
-
-Every crispy script starts with exactly this pattern:
-
-```c
-#!/usr/bin/env crispy
-#define CRISPY_PARAMS "$(pkg-config --cflags --libs glib-2.0 json-glib-1.0) -Wno-unused-function"
-```
-
-`CRISPY_PARAMS` supports shell expansion. Common libraries and their pkg-config names:
-
-| Library | pkg-config | Purpose |
-|---------|-----------|---------|
-| glib-2.0 | `glib-2.0` | Core (always included by crispy) |
-| json-glib | `json-glib-1.0` | JSON parsing/building |
-| yaml-glib | `yaml-glib-1.0` | YAML frontmatter |
-| libsoup 3 | `libsoup-3.0` | HTTP server/client |
-| mcp-glib | `mcp-glib-1.0` | MCP server |
-| ncurses | `ncursesw` | TUI rendering |
+Read [what-is-crispy.md](references/what-is-crispy.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### File Structure (Section Order)
 
-Every crispy C file follows this exact section order:
-
-1. `#!/usr/bin/env crispy` + `CRISPY_PARAMS`
-2. License/copyright comment block
-3. `#include` directives (library headers, then glib, then stdlib)
-4. Section separator: `/* === Constants === */`
-5. `static const` values and `#define` constants
-6. Sentinel-terminated string arrays (`static const gchar *ITEMS[] = { ..., NULL }`)
-7. Registry structs and static registry arrays (sentinel-terminated)
-8. Enums with `_from_string()` converter functions
-9. Forward declarations: `typedef struct _FooBar FooBar;`
-10. Struct definitions with doc comments
-11. Cleanup functions + `G_DEFINE_AUTOPTR_CLEANUP_FUNC`
-12. Static globals (e.g., `static gboolean g_no_color = FALSE;`)
-13. Utility/helper functions (prefixed with `_`)
-14. Core implementation functions
-15. Subcommand handler functions
-16. Dispatch table (sentinel-terminated)
-17. Usage printer
-18. `main()` with two-pass argument parsing
+Read [file-structure-section-order.md](references/file-structure-section-order.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Code Style
 
-- Standard: `gnu89` exclusively, compiled with `gcc`
-- Indentation: TAB characters (4-space width)
-- Comments: `/* comment */` only — never `//`
-- Naming: defines `UPPERCASE_SNAKE_CASE`, structs `PrefixPascalCase`, variables/functions `lowercase_snake_case`, static helpers `_underscore_prefix`
-- Defines use parentheses: `#define EXIT_CODE (1)`
-- All functions must have GObject Introspection compatible doc comments
-- Function signatures — return type on its own line, aligned parameters:
-
-```c
-static gchar *
-my_item_get_title (MyItem   *item,
-                   gboolean  with_id)
-{
-	/* implementation */
-}
-```
+Read [code-style.md](references/code-style.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Type Mapping
 
-| Python | C (GLib) | Allocation | Free |
-|--------|----------|------------|------|
-| `str` | `gchar *` | `g_strdup()` | `g_free()` |
-| `int` | `gint` | stack | — |
-| `bool` | `gboolean` | stack (`TRUE`/`FALSE`) | — |
-| `float` | `gdouble` | stack | — |
-| `None` | `NULL` | — | — |
-| `Optional[T]` | `T *` | check for `NULL` | same as `T` |
-| `list[T]` | `GPtrArray *` | `g_ptr_array_new_with_free_func()` | `g_ptr_array_unref()` |
-| `list[str]` | `GStrv` (`gchar **`) | `g_strdupv()` | `g_strfreev()` |
-| `dict[K,V]` | `GHashTable *` | `g_hash_table_new_full()` | `g_hash_table_destroy()` |
-| `datetime` | `GDateTime *` | `g_date_time_new_*()` | `g_date_time_unref()` |
-| `date` | `GDate *` | `g_date_new()` | `g_date_free()` |
-| `Enum` | `typedef enum { ... } Name;` | stack | — |
-| `@dataclass` | struct + `_free()` + `G_DEFINE_AUTOPTR_CLEANUP_FUNC` | `g_new0()` | custom `_free()` |
+Read [type-mapping.md](references/type-mapping.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Pattern Mapping
 
+
 #### Strings
 
-| Python | C (GLib) |
-|--------|----------|
-| `f"text {var}"` | `g_strdup_printf ("text %s", var)` |
-| `s.startswith("x")` | `g_str_has_prefix (s, "x")` |
-| `s.endswith("x")` | `g_str_has_suffix (s, "x")` |
-| `s.strip()` | `g_strstrip (g_strdup (s))` |
-| `s.split(",")` | `g_strsplit (s, ",", -1)` → free with `g_strfreev()` |
-| `",".join(lst)` | `g_strjoinv (",", strv)` |
-| `s.lower()` | `g_ascii_strdown (s, -1)` |
-| `s.upper()` | `g_ascii_strup (s, -1)` |
-| `s.replace(a, b)` | `g_regex_replace_literal()` or manual |
-| `"x" in s` | `strstr (s, "x") != NULL` |
-| `s == other` | `g_strcmp0 (s, other) == 0` |
-| `re.match(pat, s)` | `g_regex_new(); g_regex_match()` |
-| string builder | `GString *buf = g_string_new (""); g_string_append_printf (buf, ...); g_string_free (buf, FALSE);` |
+Read [strings.md](references/strings.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Collections
 
-```c
-/* GPtrArray (Python list) */
-GPtrArray *arr = g_ptr_array_new_with_free_func ((GDestroyNotify) item_free);
-g_ptr_array_add (arr, item);                        /* list.append() */
-MyType *t = g_ptr_array_index (arr, i);              /* list[i] */
-for (i = 0; i < arr->len; i++) { ... }              /* for x in list */
-g_ptr_array_sort (arr, (GCompareFunc) cmp_func);     /* sorted() */
-g_ptr_array_unref (arr);                             /* cleanup */
-
-/* GHashTable (Python dict) */
-GHashTable *ht = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-g_hash_table_insert (ht, g_strdup (key), g_strdup (val));  /* dict[k] = v */
-gchar *v = g_hash_table_lookup (ht, key);                  /* dict.get(k) */
-gboolean has = g_hash_table_contains (ht, key);             /* k in dict */
-g_hash_table_destroy (ht);                                  /* cleanup */
-
-/* Sentinel-terminated arrays (Python tuple/frozen list of constants) */
-static const gchar *ITEMS[] = { "a", "b", "c", NULL };
-for (i = 0; ITEMS[i] != NULL; i++) { ... }
-```
+Read [collections.md](references/collections.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### File I/O
 
-| Python | C (GLib) |
-|--------|----------|
-| `open(p).read()` | `g_file_get_contents (p, &data, &len, &err)` |
-| `open(p,'w').write(d)` | `g_file_set_contents (p, d, -1, &err)` |
-| `Path(a) / b` | `g_build_filename (a, b, NULL)` |
-| `p.parent` | `g_path_get_dirname (p)` |
-| `p.name` | `g_path_get_basename (p)` |
-| `p.exists()` | `g_file_test (p, G_FILE_TEST_EXISTS)` |
-| `p.is_dir()` | `g_file_test (p, G_FILE_TEST_IS_DIR)` |
-| `os.listdir()` | `GDir *d = g_dir_open(); while ((name = g_dir_read_name(d))) { ... }` |
-| `os.makedirs()` | `g_mkdir_with_parents (path, 0755)` |
+Read [file-i-o.md](references/file-i-o.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Error Handling
 
-Python `try/except` becomes C return-value checking with `GError`:
-
-```c
-/* Python: raise ValueError("bad input") */
-g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "bad input");
-return NULL;
-
-/* Python: try: ... except: ... */
-g_autoptr(GError) err = NULL;
-if (!g_file_get_contents (path, &data, NULL, &err))
-{
-	g_printerr ("Error: %s\n", err->message);
-	return EXIT_GENERAL_ERROR;
-}
-
-/* Python: print(msg, file=sys.stderr) */
-g_printerr ("Error: %s\n", msg);
-
-/* Python: print(msg) */
-g_print ("%s\n", msg);
-```
+Read [error-handling.md](references/error-handling.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Argument Parsing
 
-Python `argparse` → GLib `GOptionContext` with two-pass parsing for subcommands:
-
-```c
-/* 1. Define entries (sentinel-terminated) */
-GOptionEntry entries[] = {
-	{ "verbose", 'v', 0, G_OPTION_ARG_NONE, &verbose, "Verbose output", NULL },
-	{ "output",  'o', 0, G_OPTION_ARG_STRING, &output, "Output file", "FILE" },
-	{ NULL }
-};
-
-/* 2. Find command index (first non-flag arg) */
-cmd_idx = find_command_index (argc, argv);
-
-/* 3. Copy only global args for parsing */
-gint global_argc = cmd_idx > 0 ? cmd_idx : argc;
-gchar **global_argv = g_new0 (gchar *, global_argc + 1);
-for (i = 0; i < global_argc; i++)
-	global_argv[i] = g_strdup (argv[i]);
-
-/* 4. Parse global args */
-context = g_option_context_new ("<command> [options]");
-g_option_context_add_main_entries (context, entries, NULL);
-g_option_context_set_ignore_unknown_options (context, TRUE);
-g_option_context_parse (context, &global_argc, &global_argv, &error);
-g_strfreev (global_argv);
-
-/* 5. Dispatch: cmd_argv = argv + cmd_idx */
-```
+Read [argument-parsing.md](references/argument-parsing.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### JSON (json-glib)
 
-```c
-/* Python: json.dumps(data) -> C: JsonBuilder */
-JsonBuilder *b = json_builder_new ();
-json_builder_begin_object (b);
-json_builder_set_member_name (b, "id");
-json_builder_add_string_value (b, item->id);
-json_builder_set_member_name (b, "count");
-json_builder_add_int_value (b, 42);
-json_builder_end_object (b);
-
-JsonGenerator *gen = json_generator_new ();
-json_generator_set_root (gen, json_builder_get_root (b));
-json_generator_set_pretty (gen, TRUE);
-g_autofree gchar *json_str = json_generator_to_data (gen, NULL);
-g_object_unref (gen);
-g_object_unref (b);
-
-/* Python: json.loads(text) -> C: JsonParser */
-JsonParser *parser = json_parser_new ();
-json_parser_load_from_data (parser, text, -1, &error);
-JsonObject *obj = json_node_get_object (json_parser_get_root (parser));
-const gchar *id = json_object_get_string_member (obj, "id");
-gint64 count = json_object_get_int_member (obj, "count");
-g_object_unref (parser);
-```
+Read [json-json-glib.md](references/json-json-glib.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### YAML (yaml-glib)
 
-```c
-/* Python: yaml.safe_load(text) */
-YamlParser *parser = yaml_parser_new ();
-yaml_parser_load_from_data (parser, yaml_str, -1, &error);
-YamlNode *root = yaml_parser_get_root (parser);
-YamlMapping *mapping = yaml_node_get_mapping (root);
-const gchar *val = yaml_mapping_get_string_member (mapping, "key");
-
-/* Python: yaml.dump(data) -- manual string building */
-GString *buf = g_string_new ("---\n");
-g_string_append_printf (buf, "id: %s\n", id);
-g_string_append_printf (buf, "status: %s\n", status);
-g_string_append (buf, "---\n");
-```
+Read [yaml-yaml-glib.md](references/yaml-yaml-glib.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### HTTP Server (libsoup)
 
-```c
-/* Python: @app.route('/api/items', methods=['GET']) */
-soup_server_add_handler (server, "/api/items", handle_get_items, app, NULL);
-
-/* Handler signature */
-static void
-handle_get_items (SoupServer        *server,
-                  SoupServerMessage *msg,
-                  const gchar       *path,
-                  GHashTable        *query,
-                  gpointer           user_data)
-{
-	MyApp *app = (MyApp *) user_data;
-
-	/* Build JSON response */
-	g_autofree gchar *json = build_json_response (app);
-	SoupMessageHeaders *hdrs = soup_server_message_get_response_headers (msg);
-	soup_message_headers_replace (hdrs, "Content-Type", "application/json");
-	SoupMessageBody *body = soup_server_message_get_response_body (msg);
-	soup_message_body_append (body, SOUP_MEMORY_COPY, json, strlen (json));
-	soup_server_message_set_status (msg, 200, NULL);
-}
-```
+Read [http-server-libsoup.md](references/http-server-libsoup.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Subprocess
 
-```c
-/* Python: subprocess.run(["cmd", "arg"], capture_output=True, text=True) */
-gchar *argv[] = { "cmd", "arg", NULL };
-gchar *out = NULL, *err = NULL;
-gint rc = 0;
-g_spawn_sync (NULL, argv, NULL, G_SPAWN_SEARCH_PATH,
-              NULL, NULL, &out, &err, &rc, &error);
-```
+Read [subprocess.md](references/subprocess.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Async / Event Loop
 
-```c
-/* Python: asyncio event loop -> GMainLoop */
-GMainLoop *loop = g_main_loop_new (NULL, FALSE);
-g_timeout_add (100, tick_callback, user_data);           /* periodic */
-g_timeout_add_seconds (30, refresh_callback, user_data); /* periodic (sec) */
-
-/* GIOChannel for stdin input (TUI key handling) */
-GIOChannel *stdin_ch = g_io_channel_unix_new (STDIN_FILENO);
-g_io_add_watch (stdin_ch, G_IO_IN, stdin_callback, user_data);
-
-g_main_loop_run (loop);
-```
+Read [async-event-loop.md](references/async-event-loop.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Color Output
 
-```c
-static gboolean g_no_color = FALSE;
-
-static gchar *
-_c (const gchar *code, const gchar *text)
-{
-	if (g_no_color)
-		return g_strdup (text);
-	return g_strdup_printf ("\033[%sm%s\033[0m", code, text);
-}
-
-#define _red(t)    _c ("31", t)
-#define _green(t)  _c ("32", t)
-#define _yellow(t) _c ("33", t)
-#define _cyan(t)   _c ("36", t)
-#define _bold(t)   _c ("1", t)
-
-/* Usage -- note: returns allocated string, use g_autofree */
-g_autofree gchar *label = _red ("Error");
-g_printerr ("%s: %s\n", label, msg);
-```
+Read [color-output.md](references/color-output.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Memory Management
 
+
 #### Rules
 
-1. Every `g_new0()` / `g_strdup()` / `g_strdup_printf()` must have a free path
-2. Use `g_autoptr(Type)` for automatic scope cleanup wherever possible
-3. Use `g_autofree gchar *` for strings freed at scope exit
-4. Use `g_steal_pointer(&var)` to transfer ownership out of an autoptr
-5. Every struct needs a `_free()` function that checks `if (!ptr) return;` first
-6. Every struct needs `G_DEFINE_AUTOPTR_CLEANUP_FUNC(Type, type_free)`
-7. Use `g_clear_pointer()` for ref-counted types in free functions
+Read [rules.md](references/rules.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Struct Lifecycle Pattern
 
-```c
-/* 1. Forward declare */
-typedef struct _MyItem MyItem;
-
-/* 2. Define */
-struct _MyItem {
-	gchar       *name;
-	gint         count;
-	GDateTime   *created;
-	GPtrArray   *children;    /* element-type: MyItem* */
-};
-
-/* 3. Free function -- NULL-safe, frees every member */
-static void
-my_item_free (MyItem *item)
-{
-	if (!item) return;
-	g_free (item->name);
-	g_clear_pointer (&item->created, g_date_time_unref);
-	g_clear_pointer (&item->children, g_ptr_array_unref);
-	g_free (item);
-}
-
-/* 4. Enable g_autoptr */
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (MyItem, my_item_free)
-
-/* 5. Usage */
-g_autoptr(MyItem) item = g_new0 (MyItem, 1);
-item->name = g_strdup ("example");
-item->count = 5;
-item->created = g_date_time_new_now_utc ();
-item->children = g_ptr_array_new_with_free_func ((GDestroyNotify) my_item_free);
-```
+Read [struct-lifecycle-pattern.md](references/struct-lifecycle-pattern.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Cleanup Reference
 
-| Type | Free Function |
-|------|---------------|
-| `gchar *` | `g_free()` or `g_autofree` |
-| `gchar **` (GStrv) | `g_strfreev()` |
-| `GPtrArray *` | `g_ptr_array_unref()` |
-| `GHashTable *` | `g_hash_table_destroy()` |
-| `GDateTime *` | `g_date_time_unref()` |
-| `GDate *` | `g_date_free()` |
-| `GString *` | `g_string_free (s, TRUE)` (or `FALSE` to keep chars) |
-| `GRegex *` | `g_regex_unref()` |
-| `GMatchInfo *` | `g_match_info_free()` |
-| `GError *` | `g_error_free()` or `g_autoptr` |
-| `GOptionContext *` | `g_option_context_free()` or `g_autoptr` |
-| `JsonBuilder *` | `g_object_unref()` |
-| `JsonParser *` | `g_object_unref()` |
-| `JsonGenerator *` | `g_object_unref()` |
+Read [cleanup-reference.md](references/cleanup-reference.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Reusable Patterns
 
+
 #### Subcommand Dispatch Table
 
-```c
-/* Function pointer type for command handlers */
-typedef gint (*CmdFunc) (gint argc, gchar **argv, GlobalOpts *g, Config *c);
-
-/* Dispatch table entry */
-typedef struct {
-	const gchar *name;
-	const gchar *help;
-	CmdFunc      handler;
-} Subcommand;
-
-/* Sentinel-terminated dispatch table */
-static const Subcommand SUBCOMMANDS[] = {
-	{ "init",   "Initialize project",  cmd_init },
-	{ "list",   "List items",          cmd_list },
-	{ "show",   "Show item details",   cmd_show },
-	{ NULL, NULL, NULL }
-};
-
-/* Lookup in main() */
-for (i = 0; SUBCOMMANDS[i].name != NULL; i++)
-{
-	if (g_strcmp0 (SUBCOMMANDS[i].name, cmd_name) == 0)
-		return SUBCOMMANDS[i].handler (cmd_argc, cmd_argv, global, config);
-}
-```
+Read [subcommand-dispatch-table.md](references/subcommand-dispatch-table.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Registry / Lookup Pattern
 
-Python dicts of static config become sentinel-terminated struct arrays:
-
-```c
-/* Python:
- * PREFIXES = {"task": "PROJ", "bug": "BUG", "research": "RESEARCH"}
- */
-typedef struct {
-	const gchar *type;
-	const gchar *prefix;
-} TypePrefixEntry;
-
-static const TypePrefixEntry PREFIXES[] = {
-	{ "task",      "PROJ" },
-	{ "bug",       "BUG" },
-	{ "research",  "RESEARCH" },
-	{ NULL, NULL }   /* sentinel */
-};
-
-static const gchar *
-get_prefix_for_type (const gchar *type)
-{
-	gint i;
-	for (i = 0; PREFIXES[i].type != NULL; i++)
-	{
-		if (g_strcmp0 (PREFIXES[i].type, type) == 0)
-			return PREFIXES[i].prefix;
-	}
-	return NULL;
-}
-```
+Read [registry-lookup-pattern.md](references/registry-lookup-pattern.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Common Gotchas
 
-1. **Missing sentinel**: Every `const gchar *[]`, `GOptionEntry[]`, and registry array MUST end with `{ NULL }`. Forgetting this causes segfaults.
-2. **String comparison with `==`**: Always use `g_strcmp0()` — it handles NULL safely. Never compare strings with `==`.
-3. **Ownership on insert**: `g_hash_table_insert()` takes ownership per the destroy functions passed to `_new_full()`. Always `g_strdup()` keys/values if the hash table frees them.
-4. **`g_autoptr` scope**: The variable is freed at the end of the enclosing `{ }` block. Use `g_steal_pointer()` to keep it alive past that scope.
-5. **`GOptionContext` mutates argv**: After `g_option_context_parse()`, `argc`/`argv` are modified (parsed args removed). Copy them first if you need the originals.
-6. **`g_strdup_printf` allocates**: The return value is heap-allocated. Always assign to `g_autofree gchar *` or explicitly `g_free()`.
-7. **`GString` free modes**: `g_string_free (buf, FALSE)` returns the `char *` data (caller owns). `g_string_free (buf, TRUE)` frees everything.
-8. **Sort comparators**: `g_ptr_array_sort()` passes pointers-to-pointers. Dereference twice: `const Foo *a = *(const Foo **) pa;`
-9. **Static literals vs allocated strings**: Registry entries use `const gchar *` (string literals, never freed). Dynamic data uses `gchar *` (must be freed). Don't `g_free()` a string literal.
-10. **`g_clear_pointer` in free functions**: Use for ref-counted members (GDateTime, GPtrArray, GHashTable). It NULLs the pointer after freeing, preventing double-free.
-11. **Forgetting `g_strfreev`**: After `g_strsplit()`, always free the result array with `g_strfreev()` — not `g_free()`.
-12. **GLib integer types**: Use `gint`, `guint`, `gint64`, `gboolean` — not `int`, `unsigned`, `long`, `bool`. Stay in the GLib type system.
+Read [common-gotchas.md](references/common-gotchas.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ## Output Format
 

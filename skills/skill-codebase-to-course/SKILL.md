@@ -1,12 +1,7 @@
 ---
 name: skill-codebase-to-course
 description: >
-  Turn any codebase into a beautiful, interactive single-page HTML course that
-  teaches how the code works to non-technical people. Trigger when asked to create
-  an interactive course, tutorial, or educational walkthrough from a codebase.
-  Also trigger on: "turn this into a course", "explain this codebase interactively",
-  "teach this code", "interactive tutorial from code", "codebase walkthrough",
-  "learn from this codebase", "make a course from this project".
+  Turn a codebase into an interactive HTML course for nontechnical learners. Use for "turn this into a course", "teach this code", or requests for an educational codebase walkthrough.
 ---
 
 # Skill: Codebase to Course
@@ -25,7 +20,7 @@ Transform any codebase into a stunning, interactive course. The output is a dire
 
 - Access to the target codebase (local directory, current working directory, or a Git URL to clone)
 - Ability to write files to disk (to produce the course output directory)
-- The `references/` directory within this skill's directory contains all required template files -- these must be copied verbatim into each course output
+- The skill bundles documentation in `references/`, static CSS/JS in `assets/`, the assembly helper in `scripts/`, and file templates in `templates/`; copy the runtime resources as directed below
 
 ## Instructions
 
@@ -113,7 +108,7 @@ This is a **menu, not a checklist**. Pick the modules that serve the codebase --
 
 For complex codebases, write a brief for each module before writing any HTML. This enables parallel writing -- each brief gives an agent everything it needs without re-reading the codebase.
 
-Read `references/module-brief-template.md` for the template structure. Read `references/content-philosophy.md` for content rules.
+Read `templates/module-brief.md.template` for the template structure. Read `references/content-philosophy.md` for content rules.
 
 **For each module, write a brief to `course-name/briefs/0N-slug.md` containing:**
 - Teaching arc (metaphor, opening hook, key insight)
@@ -126,16 +121,16 @@ The code snippets are the critical token-saving step. By pre-extracting them int
 
 ### Phase 3: Build the Course
 
-The course output is a **directory**, not a single file. All CSS and JS are pre-built reference files -- never regenerate them. Your job is to write only the HTML content.
+The course output is a **directory**, not a single file. All CSS and JS are pre-built assets -- never regenerate them. Your job is to write only the HTML content. Bundle paths below are relative to this skill's directory; `course-name/` paths refer to generated output.
 
 **Output structure:**
 ```
 course-name/
-  styles.css       <- copied verbatim from references/styles.css
-  main.js          <- copied verbatim from references/main.js
+  styles.css       <- copied verbatim from assets/styles.css
+  main.js          <- copied verbatim from assets/main.js
   _base.html       <- customized shell (title, accent color, nav dots)
-  _footer.html     <- copied verbatim from references/_footer.html
-  build.sh         <- copied verbatim from references/build.sh
+  _footer.html     <- copied verbatim from templates/footer.html.template
+  build.sh         <- copied verbatim from scripts/build.sh
   briefs/          <- module briefs (complex codebases only, can delete after build)
   modules/
     01-intro.html
@@ -145,12 +140,12 @@ course-name/
 ```
 
 **Step 1 (both paths): Setup** -- Create the course directory. Copy these four files verbatim (do not regenerate their contents):
-- `references/styles.css` -> `course-name/styles.css`
-- `references/main.js` -> `course-name/main.js`
-- `references/_footer.html` -> `course-name/_footer.html`
-- `references/build.sh` -> `course-name/build.sh`
+- `assets/styles.css` -> `course-name/styles.css`
+- `assets/main.js` -> `course-name/main.js`
+- `templates/footer.html.template` -> `course-name/_footer.html`
+- `scripts/build.sh` -> `course-name/build.sh`
 
-**Step 2 (both paths): Customize `_base.html`** -- Read `references/_base.html`, then write it to `course-name/_base.html` with exactly three substitutions:
+**Step 2 (both paths): Customize `_base.html`** -- Read `templates/base.html.template`, then write it to `course-name/_base.html` with exactly three substitutions:
 - Both instances of `COURSE_TITLE` -> the actual course title
 - The four `ACCENT_*` placeholders -> the chosen accent color values (pick one palette from the comments in `_base.html`)
 - `NAV_DOTS` -> one `<button class="nav-dot" ...>` per module
@@ -168,7 +163,7 @@ Read `references/interactive-elements.md` for HTML patterns for each interactive
 Dispatch modules to subagents in batches of up to 3. Each agent receives:
 - Its module brief (from `course-name/briefs/`)
 - `references/content-philosophy.md` and `references/gotchas.md`
-- Only the sections of `references/interactive-elements.md` and `references/design-system.md` listed in the brief
+- Only the topic files linked from `references/interactive-elements.md` and `references/design-system.md` that the brief requires
 
 Each agent writes its module file(s) to `course-name/modules/`. Short modules (3 screens, one quiz) can be paired -- two briefs given to one agent.
 
@@ -188,7 +183,7 @@ python3 -m http.server 8742 &
 Use `xdg-open http://localhost:8742/index.html` or equivalent to open it in the default browser.
 
 **Critical rules:**
-- **Never regenerate** `styles.css` or `main.js` -- always copy from references
+- **Never regenerate** `styles.css` or `main.js` -- always copy from assets/
 - Module files contain only `<section>` content -- no boilerplate
 - Use CSS `scroll-snap-type: y proximity` (NOT `mandatory`)
 - Use `min-height: 100dvh` with `100vh` fallback on `.module`
@@ -225,24 +220,24 @@ Read `references/content-philosophy.md` for full details. Key principles:
 
 ## Reference Files
 
-The `references/` directory within this skill contains detailed specs. **Read them only when you reach the relevant phase** -- not upfront. This keeps context lean.
+The `references/` directory contains detailed specs; the design and interactive-element indexes link to individual topic files. **Read only the topics needed for the current phase**. The other bundled resources below are copied, adapted, or executed during setup. Paths are relative to this skill's directory.
 
 | File | Purpose | When to Read |
 |------|---------|--------------|
 | `references/content-philosophy.md` | Visual density rules, metaphor guidelines, quiz design, tooltip rules | Phase 2.5 (briefs) and Phase 3 (writing) |
 | `references/gotchas.md` | Common failure points checklist | Phase 3 (writing) and Phase 4 (review) |
-| `references/module-brief-template.md` | Template for Phase 2.5 module briefs | Phase 2.5 (complex codebases only) |
+| `templates/module-brief.md.template` | Template for Phase 2.5 module briefs | Phase 2.5 (complex codebases only) |
 | `references/design-system.md` | CSS custom properties, color palette, typography, spacing, shadows | Phase 3 (writing module HTML) |
 | `references/interactive-elements.md` | HTML patterns for all interactive elements: quizzes, translations, chat animations, data flow, architecture diagrams, pattern cards, callout boxes | Phase 3 (relevant sections only) |
-| `references/styles.css` | Complete CSS design system -- copy verbatim, never regenerate | Phase 3 Step 1 (setup) |
-| `references/main.js` | Complete JS engine for all interactive elements -- copy verbatim, never regenerate | Phase 3 Step 1 (setup) |
-| `references/_base.html` | HTML shell template -- customize title, accent color, and nav dots only | Phase 3 Step 2 (setup) |
-| `references/_footer.html` | Closing HTML tags -- copy verbatim | Phase 3 Step 1 (setup) |
-| `references/build.sh` | Assembly script that concatenates parts into index.html -- copy verbatim | Phase 3 Step 1 (setup) |
+| `assets/styles.css` | Complete CSS design system -- copy verbatim, never regenerate | Phase 3 Step 1 (setup) |
+| `assets/main.js` | Complete JS engine for all interactive elements -- copy verbatim, never regenerate | Phase 3 Step 1 (setup) |
+| `templates/base.html.template` | HTML shell template -- customize title, accent color, and nav dots only | Phase 3 Step 2 (setup) |
+| `templates/footer.html.template` | Closing HTML tags -- copy verbatim | Phase 3 Step 1 (setup) |
+| `scripts/build.sh` | Assembly script that concatenates parts into index.html -- copy verbatim | Phase 3 Step 1 (setup) |
 
 ## Constraints
 
-- Never regenerate `styles.css`, `main.js`, `_base.html`, `_footer.html`, or `build.sh` -- always copy verbatim from `references/` (only `_base.html` gets three placeholder substitutions)
+- Never regenerate `styles.css`, `main.js`, `_base.html`, `_footer.html`, or `build.sh` -- always copy verbatim from their bundled `assets/`, `templates/`, or `scripts/` paths (only `_base.html` gets three placeholder substitutions)
 - Never modify, simplify, or trim code snippets from the target codebase
 - Never use `scroll-snap-type: y mandatory` -- always `proximity`
 - Never inline `<style>` or `<script>` tags in module HTML files
@@ -256,11 +251,11 @@ The skill produces a directory:
 
 ```
 course-name/
-  styles.css          # verbatim from references
-  main.js             # verbatim from references
+  styles.css          # verbatim from bundled resources
+  main.js             # verbatim from bundled resources
   _base.html          # customized with title, accent, nav dots
-  _footer.html        # verbatim from references
-  build.sh            # verbatim from references
+  _footer.html        # verbatim from bundled resources
+  build.sh            # verbatim from bundled resources
   briefs/             # (complex codebases only)
     01-intro.md
     02-actors.md

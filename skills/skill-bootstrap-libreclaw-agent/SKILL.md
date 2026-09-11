@@ -1,15 +1,7 @@
 ---
 name: skill-bootstrap-libreclaw-agent
 description: >
-  Bootstrap a libreclaw/agent_memories persona into the current coding agent
-  (Claude Code, OpenCode, etc.). Resolves WHICH persona to become — an explicit
-  name you pass (e.g. `/skill-bootstrap-libreclaw-agent clawdbot`), else the
-  default from ~/.config/agent_memories.yaml, else ~/.libreclaw/config.yaml — then
-  loads that persona's identity files from its workspace and reads its long-term
-  memory via the agent_memories CLI under the matching namespace. Trigger on
-  /skill-bootstrap-libreclaw-agent [persona], or when asked to "bootstrap my
-  agent", "load my profile", "become gnuisaince/clawdbot", or set up a fresh
-  coding-agent session with a persona.
+  Load a libreclaw persona and its agent_memories namespace into this session. Use for /skill-bootstrap-libreclaw-agent [persona], "bootstrap my agent", "load my profile", or "become <name>".
 ---
 
 # Skill: Bootstrap Libreclaw Agent

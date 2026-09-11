@@ -10,7 +10,7 @@ export AGENTS_HOME CLAUDE_DIR GROK_DIR OPENCODE_DIR
 
 .PHONY: help install install-skills install-agents install-claude install-grok \
 	install-opencode uninstall uninstall-skills uninstall-agents list list-skills \
-	list-agents upgrade upgrade-skills upgrade-agents tests tests-skills-cli
+	list-agents upgrade upgrade-skills upgrade-agents tests tests-skills-cli validate-skills
 
 SKILLS_CLI_VERSION ?= 1.5.25
 export SKILLS_CLI_VERSION
@@ -49,8 +49,12 @@ upgrade-skills upgrade-agents: ## Pull latest and reinstall skills or agents
 	git pull --ff-only
 	$(MAKE) $(patsubst upgrade-%,install-%,$@)
 
-tests: ## Run ShellCheck and isolated installation tests
-	shellcheck scripts/install.sh tests/install.sh tests/skills-cli.sh
+validate-skills: ## Validate metadata, bundle structure, links, and size guidance
+	bash scripts/validate-skills.sh
+
+tests: validate-skills ## Run structure checks, ShellCheck, and isolated installation tests
+	shellcheck scripts/install.sh scripts/validate-skills.sh tests/install.sh tests/skills-cli.sh tests/skill-structure.sh
+	bash tests/skill-structure.sh
 	bash tests/install.sh
 
 tests-skills-cli: ## Verify npx skills discovery and installation (requires npm/network)

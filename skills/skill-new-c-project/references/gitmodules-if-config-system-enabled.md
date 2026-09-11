@@ -1,0 +1,12 @@
+#### `.gitmodules` (if config system enabled)
+
+```
+[submodule "deps/crispy"]
+	path = deps/crispy
+	url = git@gitlab.com:zachpodbielniak/crispy.git
+[submodule "deps/yaml-glib"]
+	path = deps/yaml-glib
+	url = git@gitlab.com:copyleft-games/yaml-glib
+```
+
+---

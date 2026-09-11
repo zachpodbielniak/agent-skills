@@ -1,11 +1,7 @@
 ---
 name: skill-port-nvim-to-emacs
 description: >
-  Port a Neovim plugin (Lua) to an Emacs Lisp package for Doom Emacs with Evil
-  mode. Trigger when asked to port, convert, rewrite, or translate a Neovim
-  plugin to Emacs, when the user mentions "port to emacs", "emacs version",
-  or "doom emacs plugin", or when porting a plugin that uses vim.fn.jobstart,
-  buftype=acwrite, vim.api.nvim_create_user_command, or vim keymap.set.
+  Port Neovim Lua plugins to Emacs Lisp for Doom Emacs and Evil mode. Use for "port to emacs", "emacs version", or translating Neovim commands, buffers, jobs, and keymaps.
 ---
 
 # Skill: Port Neovim Plugin to Emacs (Doom + Evil)

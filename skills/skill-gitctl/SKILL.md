@@ -2,11 +2,7 @@
 name: skill-gitctl
 upstream_commit: 35ed3a8
 description: >
-  Use gitctl to manage git repositories across GitHub, GitLab, Forgejo, and Gitea
-  from a single CLI. Trigger when managing PRs, issues, repos, releases, mirrors,
-  CI pipelines, labels, webhooks, SSH keys, or notifications across any supported
-  forge. Also trigger when the user says "gitctl", "forge", or wants a unified
-  git workflow across multiple platforms.
+  Manage GitHub, GitLab, Forgejo, and Gitea through gitctl. Use for multi-forge repositories, PRs, issues, releases, CI, mirrors, webhooks, and unified forge workflows.
 ---
 
 # Skill: gitctl Usage
@@ -197,439 +193,62 @@ alias: prl -> pr list
 
 ### Command Reference
 
+
 #### `pr` -- Pull Requests
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `pr list [flags]` | List pull requests |
-| `get` | `pr get <number>` | View a single PR |
-| `create` | `pr create [flags]` | Create a new PR |
-| `edit` | `pr edit <number>` | Edit an existing PR |
-| `close` | `pr close <number>` | Close a PR |
-| `reopen` | `pr reopen <number>` | Reopen a closed PR |
-| `merge` | `pr merge <number>` | Merge a PR |
-| `checkout` | `pr checkout <number>` | Check out PR branch locally |
-| `comment` | `pr comment <number> [flags]` | Comment on a PR |
-| `review` | `pr review <number>` | Review a PR |
-| `browse` | `pr browse <number>` | Open PR in web browser |
-| `diff` | `pr diff <number>` | View PR diff |
-
-**List flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--state STATE` | `open`, `closed`, `merged`, `all` | `open` |
-| `--limit N` | Maximum results | 30 |
-| `--author USER` | Filter by author | |
-
-**Create flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--title TEXT` | PR title | |
-| `--body TEXT` | PR body/description | |
-| `--base BRANCH` | Target branch | repo default branch |
-| `--head BRANCH` | Source branch | current branch |
-| `--draft` | Create as draft | false |
-
-**Comment flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--body TEXT` | Comment text |
-
-```bash
-gitctl pr list                              # List open PRs
-gitctl pr list --state all --limit 50       # All PRs, max 50
-gitctl pr get 123                           # View PR #123
-gitctl pr create --title "Add feature"      # Create PR
-gitctl pr create --title "WIP" --draft      # Create draft PR
-gitctl pr merge 123                         # Merge PR #123
-gitctl pr checkout 42                       # Check out PR #42 locally
-gitctl pr comment 123 --body "LGTM"         # Comment on PR
-gitctl pr browse 123                        # Open in browser
-gitctl pr diff 123                          # View diff
-gitctl --dry-run pr merge 123               # Preview merge command
-gitctl -o json pr list                      # JSON output
-```
-
----
+Read [pr-pull-requests.md](references/pr-pull-requests.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `issue` -- Issues
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `issue list [flags]` | List issues |
-| `get` | `issue get <number>` | View a single issue |
-| `create` | `issue create [flags]` | Create a new issue |
-| `edit` | `issue edit <number>` | Edit an issue |
-| `close` | `issue close <number>` | Close an issue |
-| `reopen` | `issue reopen <number>` | Reopen a closed issue |
-| `comment` | `issue comment <number> [flags]` | Comment on an issue |
-| `browse` | `issue browse <number>` | Open issue in browser |
-
-**List flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--state STATE` | `open`, `closed`, `all` | `open` |
-| `--limit N` | Maximum results | 30 |
-| `--labels LABELS` | Comma-separated labels | |
-| `--author USER` | Filter by author | |
-
-**Create flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--title TEXT` | Issue title |
-| `--body TEXT` | Issue body/description |
-| `--labels LABELS` | Comma-separated labels |
-| `--assignee USER` | Assign to user |
-
-```bash
-gitctl issue list                           # List open issues
-gitctl issue list --state closed            # List closed issues
-gitctl issue list --labels bug,urgent       # Filter by labels
-gitctl issue get 42                         # View issue #42
-gitctl issue create --title "Bug report"    # Create issue
-gitctl issue create --title "Fix" --labels bug --assignee user
-gitctl issue close 42                       # Close issue
-gitctl issue comment 42 --body "Fixed"      # Comment
-gitctl issue browse 42                      # Open in browser
-```
-
----
+Read [issue-issues.md](references/issue-issues.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `repo` -- Repositories
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `repo list [flags]` | List your repositories |
-| `get` | `repo get [name]` | View repository details (default: current repo) |
-| `create` | `repo create <name> [flags]` | Create a new repository |
-| `edit` | `repo edit [flags]` | Edit repository settings |
-| `fork` | `repo fork [owner/repo]` | Fork a repository |
-| `clone` | `repo clone <owner/repo>` | Clone a repository |
-| `delete` | `repo delete <name> --yes` | Delete a repository (requires `--yes`) |
-| `browse` | `repo browse` | Open repo in browser |
-| `star` | `repo star` | Star/favourite the repository |
-| `unstar` | `repo unstar` | Remove star from repository |
-| `migrate` | `repo migrate [flags]` | Migrate repo to another forge |
-
-**List flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--limit N` | Maximum results | 30 |
-| `--visibility VIS` | `public`, `private`, `all` | |
-
-**Create flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--private` | Create as private |
-| `--description TEXT` | Repository description |
-
-**Delete flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
-
-**Migrate flags:**
-
-| Flag | Short | Description | Default |
-|------|-------|-------------|---------|
-| `--to FORGE` | | Target forge: `github`, `gitlab`, `forgejo`, `gitea` | (required) |
-| `--owner OWNER` | `-o` | Owner/org on the target forge | same as source URL owner |
-| `--mirror-to` | | Create destination repo and add push mirror from source | |
-| `--mirror-back` | | Add push mirror on target pointing back to source (skips repo creation) | |
-
-**Migrate behavior:**
-- The source URL is the current repo's remote (or `--repo` override)
-- By default, the migrated repo is created under the same owner as the source URL. Use `--owner` to override
-- `--mirror-to` creates the destination repo on the target forge, then configures a push mirror from the source forge to push to it
-- `--mirror-back` skips destination repo creation (the source repo already exists) and directly adds a push mirror API call on the target forge pointing back to the source. It auto-detects the source forge token from environment variables (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `FORGEJO_TOKEN`, `GITEA_TOKEN`)
-- `--dry-run` bypasses the `--yes` requirement on delete operations
-
-```bash
-gitctl repo list                            # List your repos
-gitctl repo list --visibility private       # Only private repos
-gitctl repo get                             # Current repo details
-gitctl repo create myproject --private      # Create private repo
-gitctl repo fork user/project               # Fork a repo
-gitctl repo clone user/project              # Clone a repo
-gitctl repo browse                          # Open in browser
-gitctl repo star                            # Star current repo
-gitctl repo delete myproject --yes          # Delete (--yes required)
-gitctl repo delete myproject                # ERROR: missing --yes flag
-
-# Migrate repo to another forge
-gitctl repo migrate --to forgejo            # Migrate (owner from source URL)
-gitctl repo migrate --to forgejo --owner other-org  # Override destination owner
-gitctl repo migrate --to forgejo --mirror-to        # Create + set up push mirror
-gitctl repo migrate --to forgejo --mirror-back      # Push mirror back (no repo creation)
-```
-
----
+Read [repo-repositories.md](references/repo-repositories.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `release` -- Releases
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `release list` | List releases |
-| `get` | `release get <tag>` | View a release |
-| `create` | `release create <tag> [flags]` | Create a release |
-| `delete` | `release delete <tag> --yes` | Delete a release (requires `--yes`) |
-
-**Create flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--title TEXT` | Release title |
-| `--body TEXT` | Release notes |
-| `--draft` | Create as draft |
-| `--prerelease` | Mark as pre-release |
-
-**Delete flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
-
-```bash
-gitctl release list                         # List releases
-gitctl release get v1.0.0                   # View release
-gitctl release create v1.0.0 --title "1.0"  # Create release
-gitctl release create v2.0.0-rc1 --prerelease --title "2.0 RC1"
-gitctl release delete v0.9.0 --yes          # Delete release (--yes required)
-```
-
----
+Read [release-releases.md](references/release-releases.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `mirror` -- Repository Mirrors
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `mirror list` | List push mirrors |
-| `get` | `mirror get <mirror_id>` | View mirror details |
-| `add` | `mirror add [flags]` | Create a push mirror |
-| `remove` | `mirror remove <mirror_id> --yes` | Delete a mirror (requires `--yes`) |
-| `sync` | `mirror sync [flags]` | Trigger mirror synchronization |
-
-**Remove flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm removal (required for destructive operation) |
-
-```bash
-gitctl mirror list                          # List mirrors
-gitctl mirror get 42                        # View mirror #42
-gitctl mirror add --push-url https://github.com/user/repo.git
-gitctl mirror sync                          # Trigger sync
-gitctl mirror remove 42 --yes               # Delete mirror (--yes required)
-```
-
----
+Read [mirror-repository-mirrors.md](references/mirror-repository-mirrors.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `ci` -- CI Pipelines / Workflow Runs
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `ci list [flags]` | List CI runs |
-| `get` | `ci get <number>` | View run details |
-| `log` | `ci log <number>` | View run logs |
-| `browse` | `ci browse [number]` | Open CI run in browser |
-
-**List flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--limit N` | Maximum results | 30 |
-
-```bash
-gitctl ci list                              # List recent CI runs
-gitctl ci get 456                           # View run #456
-gitctl ci log 456                           # View logs for run #456
-gitctl ci browse                            # Open CI in browser
-```
-
----
+Read [ci-ci-pipelines-workflow-runs.md](references/ci-ci-pipelines-workflow-runs.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `commit` -- Git Commits
 
-Uses local git directly, not the forge backend.
-
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `commit list [flags]` | List commits |
-| `get` | `commit get <hash>` | View commit details |
-
-**List flags:**
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--limit N` | Maximum results | 30 |
-
-```bash
-gitctl commit list                          # List recent commits
-gitctl commit list --limit 10               # Last 10 commits
-gitctl commit get abc123f                   # View specific commit
-```
-
----
+Read [commit-git-commits.md](references/commit-git-commits.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `label` -- Labels
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `label list` | List labels |
-| `create` | `label create <name> [flags]` | Create a label |
-| `delete` | `label delete <name> --yes` | Delete a label (requires `--yes`) |
-
-**Create flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--color COLOR` | Hex color (e.g., `ff0000`) |
-| `--description TEXT` | Label description |
-
-**Delete flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
-
-```bash
-gitctl label list                           # List all labels
-gitctl label create bug --color ff0000 --description "Bug reports"
-gitctl label delete stale --yes             # Delete label (--yes required)
-```
-
----
+Read [label-labels.md](references/label-labels.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `notification` -- Notifications
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `notification list` | List notifications |
-| `read` | `notification read` | Mark all as read |
-
-```bash
-gitctl notification list                    # List notifications
-gitctl notification read                    # Mark all read
-```
-
----
+Read [notification-notifications.md](references/notification-notifications.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `key` -- SSH / Deploy Keys
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `key list` | List SSH/deploy keys |
-| `add` | `key add [flags]` | Add a key |
-| `remove` | `key remove <key_id> --yes` | Remove a key (requires `--yes`) |
-
-**Add flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--title TEXT` | Key title/label |
-| `--key TEXT` | Public key content |
-
-**Remove flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm removal (required for destructive operation) |
-
-```bash
-gitctl key list                             # List keys
-gitctl key add --title "CI" --key "ssh-ed25519 AAAA..."
-gitctl key remove 42 --yes                  # Remove key #42 (--yes required)
-```
-
----
+Read [key-ssh-deploy-keys.md](references/key-ssh-deploy-keys.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `webhook` -- Webhooks
 
-| Verb | Usage | Description |
-|------|-------|-------------|
-| `list` | `webhook list` | List webhooks |
-| `get` | `webhook get <id>` | View webhook details |
-| `create` | `webhook create [flags]` | Create a webhook |
-| `delete` | `webhook delete <id> --yes` | Delete a webhook (requires `--yes`) |
-
-**Create flags:**
-
-| Flag | Description |
-|------|-------------|
-| `--url URL` | Webhook delivery URL |
-| `--events EVENTS` | Comma-separated event types |
-
-**Delete flags:**
-
-| Flag | Short | Description |
-|------|-------|-------------|
-| `--yes` | `-y` | Confirm deletion (required for destructive operation) |
-
-```bash
-gitctl webhook list                         # List webhooks
-gitctl webhook get 5                        # View webhook #5
-gitctl webhook create --url https://example.com/hook --events push,pr
-gitctl webhook delete 5 --yes               # Delete webhook (--yes required)
-```
-
----
+Read [webhook-webhooks.md](references/webhook-webhooks.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `api` -- Raw API Passthrough
 
-The `api` command does **not** follow the noun-verb pattern. It passes a raw HTTP method and endpoint directly to the forge CLI's API interface.
-
-```
-gitctl api <METHOD> <endpoint> [--body JSON]
-```
-
-Template variables `{owner}` and `{repo}` are expanded from the current forge context.
-
-```bash
-gitctl api GET /repos/{owner}/{repo}                 # Repo info
-gitctl api GET /repos/{owner}/{repo}/pulls            # List PRs via API
-gitctl api POST /repos/{owner}/{repo}/issues \
-    --body '{"title":"Bug","body":"Details"}'          # Create issue
-gitctl -o json api GET /user                          # Authenticated user
-gitctl api PATCH /repos/{owner}/{repo} \
-    --body '{"description":"Updated"}'                 # Edit repo
-```
-
----
+Read [api-raw-api-passthrough.md](references/api-raw-api-passthrough.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `status` -- Repository Overview
 
-Does **not** follow the noun-verb pattern. Shows a summary of the current repository: detected forge type, owner/repo, open PR/issue counts, and recent activity.
-
-```bash
-gitctl status                               # Show repo overview
-gitctl -o json status                       # JSON output
-```
-
----
+Read [status-repository-overview.md](references/status-repository-overview.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `completion` -- Shell Completions
 
-Generates shell completion scripts.
-
-```bash
-gitctl completion bash                      # Bash completions
-gitctl completion zsh                       # Zsh completions
-gitctl completion fish                      # Fish completions
-
-# Install bash completions:
-gitctl completion bash > ~/.local/share/bash-completion/completions/gitctl
-```
-
----
+Read [completion-shell-completions.md](references/completion-shell-completions.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### Behavioral Details
 

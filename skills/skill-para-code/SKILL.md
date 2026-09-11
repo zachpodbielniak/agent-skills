@@ -1,11 +1,7 @@
 ---
 name: skill-para-code
 description: >
-  Run the PARA CODE pipeline (Capture, Organize, Distill, Express) on content
-  to ingest it into the second brain. Trigger when: user wants to ingest content,
-  clip a URL, process a file into PARA, distill knowledge, save something to notes,
-  or "CODE" any content. Also trigger on "ingest", "second brain", "save to notes",
-  "clip this", or "add to knowledge base".
+  Ingest URLs, files, or content into the PARA second brain using Capture, Organize, Distill, Express. Use for "save to notes", "clip this", "add to knowledge base", or content ingestion.
 ---
 
 # Skill: PARA CODE Pipeline

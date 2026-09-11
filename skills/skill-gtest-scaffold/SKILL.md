@@ -1,9 +1,7 @@
 ---
 name: skill-gtest-scaffold
 description: >
-  Generate GTest test file scaffolds with fixtures, setup/teardown, and proper
-  Makefile integration. Trigger when creating tests for GLib/GObject C projects,
-  writing test suites, or scaffolding test infrastructure.
+  Generate GLib GTest suites with fixtures and Makefile integration. Use when creating tests, scaffolding test infrastructure, or adding coverage to GLib/GObject C projects.
 ---
 
 # Skill: GTest Scaffold Generator
@@ -204,301 +202,45 @@ main(int argc, char *argv[])
 
 ### 5. Generate GObject Testing Patterns
 
+
 #### Testing GObject Properties
 
-```c
-static void
-test_shell_properties(void)
-{
-	BaconShell *shell;
-	gchar *name;
-	gint count;
-
-	shell = bacon_shell_new();
-	g_assert_nonnull(shell);
-
-	/* Test default values */
-	g_object_get(shell, "name", &name, "count", &count, NULL);
-	g_assert_null(name);
-	g_assert_cmpint(count, ==, 0);
-
-	/* Test setters */
-	g_object_set(shell, "name", "test-shell", "count", 42, NULL);
-
-	g_object_get(shell, "name", &name, "count", &count, NULL);
-	g_assert_cmpstr(name, ==, "test-shell");
-	g_assert_cmpint(count, ==, 42);
-
-	g_free(name);
-	g_object_unref(shell);
-}
-```
+Read [testing-gobject-properties.md](references/testing-gobject-properties.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Testing GObject Signals
 
-```c
-typedef struct {
-	gboolean received;
-	gchar *last_value;
-} SignalData;
-
-static void
-on_activated(GObject *obj, gpointer user_data)
-{
-	SignalData *data;
-
-	(void)obj;
-	data = (SignalData *)user_data;
-	data->received = TRUE;
-}
-
-static void
-test_shell_activated_signal(void)
-{
-	BaconShell *shell;
-	SignalData data = { FALSE, NULL };
-	gulong handler_id;
-
-	shell = bacon_shell_new();
-	handler_id = g_signal_connect(shell, "activated",
-	                              G_CALLBACK(on_activated), &data);
-
-	g_assert_false(data.received);
-
-	g_signal_emit_by_name(shell, "activated");
-	g_assert_true(data.received);
-
-	g_signal_handler_disconnect(shell, handler_id);
-	g_object_unref(shell);
-}
-```
+Read [testing-gobject-signals.md](references/testing-gobject-signals.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Testing GEnum / GFlags Types
 
-```c
-static void
-test_channel_state_type(void)
-{
-	GType type;
-	GEnumClass *klass;
-	GEnumValue *val;
-
-	type = LC_TYPE_CHANNEL_STATE;
-	g_assert_true(type != G_TYPE_INVALID);
-	g_assert_true(G_TYPE_IS_ENUM(type));
-
-	klass = g_type_class_ref(type);
-	g_assert_nonnull(klass);
-
-	val = g_enum_get_value(klass, LC_CHANNEL_STATE_CONNECTED);
-	g_assert_nonnull(val);
-	g_assert_cmpstr(val->value_nick, ==, "connected");
-
-	g_type_class_unref(klass);
-}
-```
+Read [testing-genum-gflags-types.md](references/testing-genum-gflags-types.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Testing Boxed Types
 
-```c
-static void
-test_message_copy(void)
-{
-	LcInboundMessage *orig;
-	LcInboundMessage *copy;
-
-	orig = lc_inbound_message_new("matrix", "@alice:ex.com",
-	                               "Alice", "!room:ex.com",
-	                               NULL, "hello", 1700000000);
-	g_assert_nonnull(orig);
-
-	copy = lc_inbound_message_copy(orig);
-	g_assert_nonnull(copy);
-	g_assert_true(orig != copy);
-
-	g_assert_cmpstr(lc_inbound_message_get_body(copy), ==, "hello");
-	g_assert_cmpstr(lc_inbound_message_get_sender_id(copy), ==, "@alice:ex.com");
-
-	lc_inbound_message_free(orig);
-	lc_inbound_message_free(copy);
-}
-```
+Read [testing-boxed-types.md](references/testing-boxed-types.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Testing Interface Implementations
 
-Define minimal test GObjects that implement the interface:
-
-```c
-/* Define a test type that implements the interface */
-typedef struct {
-	GObject parent_instance;
-	gboolean was_called;
-} TestExecutable;
-
-typedef struct {
-	GObjectClass parent_class;
-} TestExecutableClass;
-
-static GType test_executable_get_type(void);
-
-static gint
-test_exec_execute(BaconExecutable *self, gint argc, gchar **argv, GError **error)
-{
-	TestExecutable *te;
-
-	(void)argc;
-	(void)argv;
-	(void)error;
-
-	te = (TestExecutable *)self;
-	te->was_called = TRUE;
-	return 0;
-}
-
-static const gchar *
-test_exec_get_name(BaconExecutable *self)
-{
-	(void)self;
-	return "test-exec";
-}
-
-static const gchar *
-test_exec_get_description(BaconExecutable *self)
-{
-	(void)self;
-	return "Test executable";
-}
-
-static void
-test_exec_iface_init(BaconExecutableInterface *iface)
-{
-	iface->execute         = test_exec_execute;
-	iface->get_name        = test_exec_get_name;
-	iface->get_description = test_exec_get_description;
-}
-
-static void test_executable_class_init(TestExecutableClass *klass) { (void)klass; }
-static void test_executable_init(TestExecutable *self) { self->was_called = FALSE; }
-
-G_DEFINE_TYPE_WITH_CODE(TestExecutable, test_executable, G_TYPE_OBJECT,
-    G_IMPLEMENT_INTERFACE(BACON_TYPE_EXECUTABLE, test_exec_iface_init))
-
-/* Now test it */
-static void
-test_executable_interface(void)
-{
-	TestExecutable *te;
-	gint ret;
-
-	te = g_object_new(test_executable_get_type(), NULL);
-	g_assert_true(BACON_IS_EXECUTABLE(te));
-	g_assert_false(te->was_called);
-
-	ret = bacon_executable_execute(BACON_EXECUTABLE(te), 0, NULL, NULL);
-	g_assert_cmpint(ret, ==, 0);
-	g_assert_true(te->was_called);
-	g_assert_cmpstr(bacon_executable_get_name(BACON_EXECUTABLE(te)), ==, "test-exec");
-
-	g_object_unref(te);
-}
-```
+Read [testing-interface-implementations.md](references/testing-interface-implementations.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### 6. Advanced Patterns
 
+
 #### Testing GError Handling
 
-```c
-static void
-test_database_double_open_fails(void)
-{
-	LcDatabase *db;
-	GError *error = NULL;
-	gboolean ok;
-
-	db = create_test_db();  /* helper, opens :memory: */
-
-	ok = lc_database_open(db, ":memory:", &error);
-	g_assert_false(ok);
-	g_assert_nonnull(error);
-	g_error_free(error);
-
-	g_object_unref(db);
-}
-```
+Read [testing-gerror-handling.md](references/testing-gerror-handling.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Conditional Test Skipping
 
-```c
-static void
-test_compiler_new(void)
-{
-	GstConfigCompiler *compiler;
-	GError *error = NULL;
-
-	if (g_find_program_in_path("gcc") == NULL) {
-		g_test_skip("gcc not found in PATH");
-		return;
-	}
-
-	compiler = gst_config_compiler_new(&error);
-	g_assert_no_error(error);
-	g_assert_nonnull(compiler);
-
-	g_object_unref(compiler);
-}
-```
+Read [conditional-test-skipping.md](references/conditional-test-skipping.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Testing Expected Warnings
 
-```c
-static void
-test_module_register_duplicate(void)
-{
-	GstModuleManager *mgr;
-	GstModule *mod1;
-	GstModule *mod2;
-
-	mgr = gst_module_manager_new();
-	mod1 = g_object_new(TEST_TYPE_MODULE, NULL);
-	mod2 = g_object_new(TEST_TYPE_MODULE, NULL);
-
-	g_assert_true(gst_module_manager_register(mgr, mod1));
-
-	g_test_expect_message(NULL, G_LOG_LEVEL_WARNING, "*already registered*");
-	g_assert_false(gst_module_manager_register(mgr, mod2));
-	g_test_assert_expected_messages();
-
-	g_object_unref(mod1);
-	g_object_unref(mod2);
-	g_object_unref(mgr);
-}
-```
+Read [testing-expected-warnings.md](references/testing-expected-warnings.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### Temporary File Helper
 
-```c
-static gchar *
-write_temp_file(const gchar *suffix,
-                const gchar *content)
-{
-	gchar *tmpl;
-	gchar *path;
-	GError *error = NULL;
-	gint fd;
-
-	tmpl = g_strdup_printf("test-XXXXXX%s", suffix);
-	fd = g_file_open_tmp(tmpl, &path, &error);
-	g_free(tmpl);
-	g_assert_no_error(error);
-	g_assert_cmpint(fd, >=, 0);
-
-	g_assert_true(g_file_set_contents(path, content, -1, &error));
-	g_assert_no_error(error);
-	close(fd);
-
-	return path;
-}
-```
+Read [temporary-file-helper.md](references/temporary-file-helper.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 ### 7. Makefile Integration
 

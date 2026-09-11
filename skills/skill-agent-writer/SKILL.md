@@ -1,9 +1,7 @@
 ---
 name: skill-agent-writer
 description: >
-  Create new agent definition files following the agent-skills standard format.
-  Trigger when asked to create, write, or define a new agent, or when a
-  recurring role or specialty needs to be formalized as a reusable agent persona.
+  Create reusable agent definitions following this repository's standard. Use when defining a new agent persona, specialized role, or task-specific coding assistant.
 ---
 
 # Skill: Agent Writer

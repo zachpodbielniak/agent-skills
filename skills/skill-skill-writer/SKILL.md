@@ -1,9 +1,7 @@
 ---
 name: skill-skill-writer
 description: >
-  Create new skill files following the agent-skills standard format.
-  Trigger when asked to create, write, or bootstrap a new skill, or when
-  a repeatable task needs to be formalized into a reusable skill file.
+  Create or update reusable skill bundles following Skills Directory structure and repository conventions. Use when writing a new skill or formalizing a repeatable workflow.
 ---
 
 # Skill: Skill Writer
@@ -19,7 +17,7 @@ Creates well-structured skill files following the agent-skills standard format. 
 ## Prerequisites
 
 - Access to the `agent-skills` repository (or a project using its conventions)
-- The skill format spec at `skills/README.md` for reference
+- The repository format spec at [../README.md](../README.md) for reference
 
 ## Instructions
 
@@ -38,15 +36,22 @@ Creates well-structured skill files following the agent-skills standard format. 
    skills/skill-<skill-name>/SKILL.md
    ```
 
-4. **Write the skill file** using the template below. Every section is required unless marked optional.
+4. **Plan the bundle.** Start with `SKILL.md`. Put extended instructions and examples in `references/`, runnable helpers in `scripts/`, adaptable output skeletons in `templates/`, and static output files in `assets/`. Create only needed directories. Use lowercase kebab-case resource names and include the target extension in template names, such as `handler.c.template`.
 
-5. **Validate the skill:**
+5. **Write the skill file** using the template below. Include the repository-required sections; Prerequisites and Constraints are optional when they add no useful information. Keep the essential workflow and constraints in the entrypoint. Link every supporting resource at the relevant step and say when to read, execute, copy, or adapt it. Resolve links relative to the containing file and label skill-root command paths explicitly.
+
+   Follow the [Skills Directory structure guide](https://www.skillsdirectory.com/docs/skill-file-structure). Aim for at most 500 lines in `SKILL.md`, 200 per reference, 300 per script, and 100 per template. These are recommendations, not parser limits. Preserve complete code; document justified indivisible-file exceptions in `docs/skill-structure.org`. Load references only when the current task needs them.
+
+6. **Validate the skill:**
+   - Parse the YAML frontmatter: delimiters begin on line one, and `name` and `description` are nonempty strings. The name uses lowercase letters, digits, and hyphens and exactly matches the `skill-` directory name.
+   - Describe both capability and trigger in `description`; aim for under 200 characters without losing important discovery boundaries. Optional metadata depends on the target tool; do not require it universally.
+   - Run `bash scripts/validate-skills.sh skills/skill-<skill-name>` from the repository root, then `make tests`. Review warnings, local resource links, and command paths. Outside this repository, perform equivalent checks using the format rules here.
    - Read it cold — could someone follow these instructions without any other context?
    - Check that the example is concrete and realistic
    - Verify file paths and commands are correct
    - Ensure no external dependencies are assumed without being listed in Prerequisites
 
-6. **Announce the result** to the user with the file path and a brief summary.
+7. **Announce the result** to the user with the file path and a brief summary.
 
 ## Template
 
@@ -124,7 +129,7 @@ description: >
 
 ## Constraints
 
-- Only create files under `skills/` — directory names must be prefixed with `skill-`
-- Never overwrite an existing skill without user confirmation
+- Create skill bundles under `skills/` with `skill-` directory names; record any justified size exceptions in the repository audit document
+- Preserve existing content when updating a skill; an explicit request to update it authorizes that change
 - Always include at least one concrete example — no placeholder text
 - Keep skills tool-agnostic unless the skill is inherently tool-specific
