@@ -4,7 +4,24 @@
 #+categories: development tooling
 #+created: 2026-09-10T12:00:00-04:00
 #+updated: 2026-09-10T12:00:00-04:00
-#+version: 1.0
+#+version: 1.1
+
+* Installation with the skills CLI
+
+The repository is directly installable with =npx skills add <repo_url>=. Each =skills/skill-<name>/SKILL.md= contains the required YAML =name= and =description= fields. No npm manifest, publishing step, or root =SKILL.md= is required. Use the complete clone URL for this self-hosted repository; =owner/repo= shorthand resolves to GitHub.
+
+#+begin_src bash
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --list
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-gobject-type --agent opencode --global
+npx skills add ./agent-skills
+#+end_src
+
+Use a clone URL for which you have access. SSH uses existing Git authentication; a full HTTPS Git clone URL is also supported. Project installation is the default; =--global= selects user-wide installation. =--skill= selects frontmatter names, including the =skill-= prefix. Supporting files inside each skill directory are installed with it. Root documentation and =agents/= are not skill bundles; use =make install-agents= if you also want the agent definitions. The CLI manages its own installation paths and state; the Make installer behavior below applies only to Make-managed installations.
+
+Required Fedora packages for this path are =nodejs=, =npm=, and =git=. The optional compatibility test additionally needs =bash=, =make=, =coreutils=, =diffutils=, and =ShellCheck=. No build or host package installation is needed when these tools are already available.
+
+=make tests-skills-cli= invokes the actual npm CLI in a temporary project, lists available skills, installs every skill, and compares each complete installed bundle with its source. This detects malformed frontmatter, missed discovery, unexpected names, and missing reference files. It defaults to tested CLI version =1.5.25=; use =make tests-skills-cli SKILLS_CLI_VERSION=latest= to check a newer release. npm registry access is required unless the requested version is cached. Temporary project files are removed afterward; npm may retain its package cache. The normal =make tests= suite stays offline. This test uses a local source and does not validate remote credentials or remote branch contents.
 
 * Installation
 
@@ -52,6 +69,7 @@ Old =~/.claude/commands/skill-<name>.md= and OpenCode =SKILL.md= links are remov
 
 * Discovery references
 
+- [[https://github.com/vercel-labs/skills][skills CLI source formats, discovery rules, and installation options]]
 - [[https://learn.chatgpt.com/docs/build-skills][Codex skill discovery]]
 - [[https://opencode.ai/docs/skills/][OpenCode skill discovery]]
 - [[https://opencode.ai/docs/agents/][OpenCode agent locations]]

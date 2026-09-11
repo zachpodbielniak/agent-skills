@@ -49,6 +49,25 @@ agent-skills/
 
 ## Usage
 
+**Install skills with the [skills CLI](https://github.com/vercel-labs/skills):**
+
+```bash
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills
+```
+
+Use a clone URL you can access; the SSH URL above uses your existing Git authentication. Full HTTPS Git clone URLs also work. The `owner/repo` shorthand targets GitHub, so use the full URL for this repository.
+
+```bash
+# Preview available skills without installing
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --list
+# Install one skill globally for OpenCode
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-gobject-type --agent opencode --global
+# Install from a local checkout
+npx skills add ./agent-skills
+```
+
+Requires Node.js/npm (`npx`) and Git. Installation defaults to the current project; add `--global` for user-wide installation. The existing `skills/skill-*/SKILL.md` layout and YAML frontmatter are discovered directly; no npm package or root `SKILL.md` is needed. Skill bundles include their reference files. The CLI installs skills only; use `make install-agents` for this repository's agent definitions.
+
 **Install for your user:**
 
 ```bash
