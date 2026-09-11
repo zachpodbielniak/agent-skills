@@ -14,9 +14,16 @@ Directory names use `lowercase-kebab-case` with an `agent-` prefix (e.g., `agent
 
 Every agent file must include these sections:
 
+Include YAML frontmatter before the title with `name` (the `agent-<name>` identifier) and a concise `description`. Claude Code uses these fields to discover installed agents; other tool-specific metadata is optional.
+
 ### 1. Title and Description
 
 ```markdown
+---
+name: agent-example
+description: A focused description of when to use this agent.
+---
+
 # Agent: <Agent Name>
 
 <One-paragraph description of this agent's role and expertise.>

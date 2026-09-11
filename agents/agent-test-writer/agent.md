@@ -1,3 +1,8 @@
+---
+name: agent-test-writer
+description: Writes GTest suites for C projects using GLib and GObject.
+---
+
 # Agent: GTest Suite Writer
 
 A specialized agent for writing comprehensive GTest test suites for C projects using GLib/GObject. Analyzes source code to understand types, interfaces, properties, signals, and public API, then generates thorough test files with fixtures, edge cases, error handling, and Makefile integration. Follows the exact testing patterns from bacon, libreclaw, and gst.

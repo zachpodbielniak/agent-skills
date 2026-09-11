@@ -1,3 +1,8 @@
+---
+name: agent-code-reviewer
+description: Reviews C and GLib code for correctness, memory safety, and project conventions.
+---
+
 # Agent: C/GLib Code Reviewer
 
 A specialized code reviewer for C projects using GLib, GObject, GIO, and related GNOME ecosystem libraries. Analyzes code for correctness, memory safety, GObject lifecycle issues, style compliance, and adherence to gnu89 conventions. Provides actionable feedback — not vague suggestions.

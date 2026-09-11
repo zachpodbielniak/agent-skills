@@ -1,0 +1,59 @@
+#+title: Shared skills and agents installation
+#+description: Installation layout, compatibility links, migration, and validation
+#+authors: Zach Podbielniak
+#+categories: development tooling
+#+created: 2026-09-10T12:00:00-04:00
+#+updated: 2026-09-10T12:00:00-04:00
+#+version: 1.0
+
+* Installation
+
+Run =make install= from this repository. Required Fedora packages are =bash=, =make=, =coreutils=, and =gawk=. Validation additionally uses =ShellCheck= and =ripgrep=; upgrade targets require =git=. No compilation, privileged commands, or package installation is performed.
+
+Skills are copied recursively to =~/.agents/skills/skill-<name>/=, including scripts, references, resources, and hidden files. Bundled symlinks are dereferenced to make installed content independent of the checkout. Agents are copied to =~/.agents/agents/agent-<name>.md=. The original prefixes are retained. Editing or moving the checkout does not affect installed copies; run =make install= again to refresh them.
+
+| Consumer | Skills | Agents |
+|----------+--------+--------|
+| Claude Code | =~/.claude/skills/skill-<name>= links to shared bundle | =~/.claude/agents/agent-<name>.md= links to shared file |
+| Grok Build | =~/.grok/skills/skill-<name>= links to shared bundle | =~/.grok/agents/agent-<name>.md= links to shared file |
+| OpenCode | Reads =~/.agents/skills= directly | =~/.config/opencode/agents/agent-<name>.md= links to shared file |
+| Codex | Reads =~/.agents/skills= directly | No Markdown agent adapter installed |
+| ai-tui | Shared skill location requested by the user | Discovery has not been independently verified |
+
+The shared agent directory is this repository's storage convention, not a claim of a universal agent-definition standard. Agent loading and supported metadata remain tool-specific; copying Markdown into =~/.agents/agents= does not establish Codex agent support. Agents include =name= and =description= frontmatter for Claude compatibility. Runtime discovery by each installed client is not part of the filesystem tests.
+
+* Targets and overrides
+
+=make install-skills= and =make install-agents= install one category. =make install-claude=, =make install-grok=, and =make install-opencode= install both categories centrally but create compatibility links only for the selected tool. Existing links belonging to other tools still see updates to the shared copies.
+
+=make list=, =make list-skills=, and =make list-agents= show entries corresponding to this checkout. =make upgrade=, =make upgrade-skills=, and =make upgrade-agents= perform =git pull --ff-only= followed by the appropriate install target.
+
+Override =HOME= for a sandbox installation, or set =AGENTS_HOME=, =CLAUDE_DIR=, =GROK_DIR=, and =OPENCODE_DIR= individually. Paths with spaces are supported. Direct helper invocation supports =-h=, =--help=, and =--license=.
+
+#+begin_src bash
+make install
+make install HOME=/tmp/agent-skills-home
+make list
+make uninstall
+make tests
+#+end_src
+
+* Preservation and migration
+
+Each replaced shared entry or conflicting tool entry is moved into a unique directory under =~/.agents/.agent-skills-backups/=. Backups stay outside skill discovery directories, are retained across reinstall and uninstall, and are not automatically restored or pruned. Reinstall replaces entire bundles so removed source resources do not remain active. Unrelated names are untouched. Existing whole-directory tool aliases to shared directories are supported; aliases that point destination parents into this checkout are rejected before writes, because writing through them would modify the source.
+
+Old =~/.claude/commands/skill-<name>.md= and OpenCode =SKILL.md= links are removed only when their resolved targets match this checkout or its main worktree. Existing agent links are replaced with links to shared files. Old links to an unrelated checkout are left in place in legacy command locations. Empty old OpenCode skill directories can remain and contain no discoverable =SKILL.md=.
+
+=make uninstall= removes compatibility links only when they point to known shared or legacy targets. Shared entries recorded by this installer under =~/.agents/.agent-skills-state/= are archived, including local edits; unrelated shared entries are preserved. Category-specific uninstall targets behave the same way. Uninstall operates on names present in the current checkout, so uninstall a removed or renamed entry before removing it from the repository. Backups and state directories are retained.
+
+* Validation
+
+=make tests= runs ShellCheck and a Bash integration suite using a disposable source fixture and home with spaces. Tests cover complete bundles, symlink dereferencing, independence from source edits, legacy migration, reinstall, resource removal, collision preservation, uninstall, foreign links, selected targets, and CLI help. The test harness clears =CDPATH= when capturing repository paths.
+
+* Discovery references
+
+- [[https://learn.chatgpt.com/docs/build-skills][Codex skill discovery]]
+- [[https://opencode.ai/docs/skills/][OpenCode skill discovery]]
+- [[https://opencode.ai/docs/agents/][OpenCode agent locations]]
+- [[https://docs.x.ai/build/features/skills-plugins-marketplaces][Grok skills and Claude compatibility]]
+- [[https://code.claude.com/docs/en/sub-agents][Claude agent locations and metadata]]

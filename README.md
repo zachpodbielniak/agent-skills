@@ -49,6 +49,16 @@ agent-skills/
 
 ## Usage
 
+**Install for your user:**
+
+```bash
+make install
+```
+
+Copies complete skill bundles into `~/.agents/skills/` and agent files into `~/.agents/agents/`, then creates per-entry links for Claude Code and Grok Build. OpenCode reads shared skills directly and gets agent links in `~/.config/opencode/agents/`; Codex reads shared skills directly. Installed copies remain independent of this checkout. Replaced content is archived under `~/.agents/.agent-skills-backups/`.
+
+See [installation documentation](docs/installation.org) for paths, tool compatibility limits, migration, overrides, uninstall, and `make tests`.
+
 **Option A — Copy into your project:**
 
 Copy the `skills/` and/or `agents/` directories (or individual entries) into your project. Reference them from your `CLAUDE.md` or `AGENTS.md`.

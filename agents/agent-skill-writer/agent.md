@@ -1,3 +1,8 @@
+---
+name: agent-skill-writer
+description: Creates and maintains reusable skills following this repository format.
+---
+
 # Agent: Skill Writer
 
 A specialized agent for creating new skills following the agent-skills standard. When invoked, this agent analyzes the user's request, reviews existing skills for consistency, and produces a well-structured skill file using the skill-writer skill.
