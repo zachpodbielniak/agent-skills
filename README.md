@@ -30,12 +30,7 @@ agent-skills/
 │   ├── README.md                     Skill format specification
 │   ├── skill-skill-writer/           Meta-skill: writes new skills
 │   ├── skill-agent-writer/           Skill: writes new agents
-│   ├── skill-gobject-type/           Generate GObject type boilerplate
-│   ├── skill-gobject-interface/      Generate GInterface declarations
-│   ├── skill-gtest-scaffold/         Generate GTest test scaffolds
-│   ├── skill-makefile-template/      Generate three-file Makefile system
-│   ├── skill-new-c-project/          Scaffold complete GLib/GObject C projects
-│   ├── skill-mcp-server/             Generate MCP server skeletons
+│   ├── skill-c-project/              GLib/GObject C projects, types, tests, builds, MCP
 │   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C
 │   ├── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
@@ -61,7 +56,7 @@ Use a clone URL you can access; the SSH URL above uses your existing Git authent
 # Preview available skills without installing
 npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --list
 # Install one skill globally for OpenCode
-npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-gobject-type --agent opencode --global
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-c-project --agent opencode --global
 # Install from a local checkout
 npx skills add ./agent-skills
 ```

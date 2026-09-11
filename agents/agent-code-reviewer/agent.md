@@ -28,8 +28,7 @@ What this agent can do:
 
 Skills this agent uses:
 
-- `skills/skill-gobject-type/SKILL.md` — Reference for correct GObject boilerplate patterns
-- `skills/skill-gobject-interface/SKILL.md` — Reference for correct GInterface patterns
+- `skills/skill-c-project/SKILL.md` — Use the types/interfaces routes for public contracts and ownership; build/tests routes for integration
 
 ## Instructions
 

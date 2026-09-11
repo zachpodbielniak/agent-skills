@@ -10,7 +10,7 @@ export AGENTS_HOME CLAUDE_DIR GROK_DIR OPENCODE_DIR
 
 .PHONY: help install install-skills install-agents install-claude install-grok \
 	install-opencode uninstall uninstall-skills uninstall-agents list list-skills \
-	list-agents upgrade upgrade-skills upgrade-agents tests tests-skills-cli validate-skills
+	list-agents upgrade upgrade-skills upgrade-agents tests tests-skills-cli validate-skills tests-c-project
 
 SKILLS_CLI_VERSION ?= 1.5.25
 export SKILLS_CLI_VERSION
@@ -53,9 +53,13 @@ validate-skills: ## Validate metadata, bundle structure, links, and size guidanc
 	bash scripts/validate-skills.sh
 
 tests: validate-skills ## Run structure checks, ShellCheck, and isolated installation tests
-	shellcheck scripts/install.sh scripts/validate-skills.sh tests/install.sh tests/skills-cli.sh tests/skill-structure.sh
+	shellcheck scripts/install.sh scripts/validate-skills.sh tests/install.sh tests/skills-cli.sh tests/skill-structure.sh tests/c-project.sh
 	bash tests/skill-structure.sh
 	bash tests/install.sh
+
+tests-c-project: ## Compile and exercise C reference contracts (requires GCC and GLib development files)
+	shellcheck tests/c-project.sh
+	bash tests/c-project.sh
 
 tests-skills-cli: ## Verify npx skills discovery and installation (requires npm/network)
 	shellcheck tests/skills-cli.sh

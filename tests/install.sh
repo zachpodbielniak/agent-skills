@@ -96,4 +96,26 @@ if bash "${fixture}/scripts/install.sh" nonsense > /dev/null 2>&1
 then
 	exit 1
 fi
+# Consolidation retires only managed legacy bundles after publishing the new one.
+unlink "${test_home}/.agents/skills"
+mkdir -p "${test_home}/.agents/skills" "${fixture}/skills/skill-gobject-type"
+printf 'old C skill\n' > "${fixture}/skills/skill-gobject-type/SKILL.md"
+run_make install-skills > /dev/null
+printf 'user-edited old C skill\n' > "${test_home}/.agents/skills/skill-gobject-type/SKILL.md"
+mv "${fixture}/skills/skill-gobject-type" "${scratch}/retired-source"
+mkdir -p "${fixture}/skills/skill-c-project" "${test_home}/.agents/skills/skill-gobject-interface"
+printf 'new C skill\n' > "${fixture}/skills/skill-c-project/SKILL.md"
+printf 'unmanaged C skill\n' > "${test_home}/.agents/skills/skill-gobject-interface/SKILL.md"
+# Even a selected-tool install must retire all links to the archived shared copy.
+run_make install-opencode > "${scratch}/migration.log" 2>&1
+[[ $(cat "${test_home}/.agents/skills/skill-c-project/SKILL.md") == 'new C skill' ]]
+[[ ! -e "${test_home}/.agents/skills/skill-gobject-type" ]]
+[[ ! -L "${test_home}/.grok/skills/skill-gobject-type" ]]
+[[ ! -e "${test_home}/.agents/.agent-skills-state/skills/skill-gobject-type" ]]
+[[ $(cat "${test_home}/.agents/skills/skill-gobject-interface/SKILL.md") == 'unmanaged C skill' ]]
+rg -q 'Unmanaged retired skill remains discoverable' "${scratch}/migration.log"
+rg -l 'user-edited old C skill' "${test_home}/.agents/.agent-skills-backups" >/dev/null
+run_make install-skills > /dev/null 2>&1
+[[ ! -e "${test_home}/.agents/skills/skill-gobject-type" ]]
+[[ $(cat "${test_home}/.agents/skills/skill-gobject-interface/SKILL.md") == 'unmanaged C skill' ]]
 printf 'Installation tests passed.\n'

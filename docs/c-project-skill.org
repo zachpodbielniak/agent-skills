@@ -1,0 +1,46 @@
+#+title: Unified C project skill
+#+description: Scope, routing, Clawtilla evidence, migration, and validation
+#+authors: Zach
+#+categories: development skills
+#+created: 2026-09-10T00:00:00-04:00
+#+updated: 2026-09-10T00:00:00-04:00
+#+version: 1.0
+
+* Scope and discovery
+
+=skills/skill-c-project/SKILL.md= is the single entrypoint for GLib/GObject C project work. Its frontmatter names C scaffolding, types, boxed values, GInterfaces, properties/signals, GTest, GNU Make, GIR, plugins, and mcp-glib. The body distinguishes new-project work from a focused edit and routes requests to the relevant references. Generic non-C projects and non-C MCP implementations are excluded. Python-to-crispy porting remains a separate skill.
+
+The repository now contains 11 discoverable skills. Six prior entrypoints are consolidated:
+
+| Former skill | Reference route under skill-c-project |
+|--------------+--------------------------------------|
+| skill-new-c-project | references/scaffold/index.md |
+| skill-gobject-type | references/types/index.md |
+| skill-gobject-interface | references/interfaces/index.md |
+| skill-gtest-scaffold | references/tests/index.md |
+| skill-makefile-template | references/build/index.md |
+| skill-mcp-server | references/mcp/index.md |
+
+There are no nested =SKILL.md= files inside the new bundle and no forwarding skills with competing metadata. Discovery can list the new skill once; actual automatic selection is a model/client behavior, not something a structural validator can guarantee. Explicit invocation by =skill-c-project= remains available. The entrypoint's request/output examples provide a reviewable routing matrix for new scaffolds, individual types, interfaces, linking failures, MCP tools, and private-context bugs.
+
+* Clawtilla evidence and changes
+
+The sibling =../clawtilla= was inspected read-only at commit =88a88fe=: =CLAUDE.md=, =README.org=, =config.mk=, =rules.mk=, =Makefile=, umbrella/type headers, the agent lifecycle implementation, computer abstraction, trigger-handler interface, boxed trigger events, and agent tests. The bundle records those source paths and their reusable lessons in =references/clawtilla-patterns.md=, with focused async/context and dependency guides. The sibling checkout is not required to use an installed bundle.
+
+Shared rules preserve library-first architecture, thin clients, explicit ownership, private main-context behavior, hermetic tests, schema-derived configuration/docs, and correct GIR build integration. Product-specific fleet/runtime dependencies remain examples. Existing Clawtilla warning suppression and formatting are not adopted as new-project policy.
+
+Moved references retain the former capabilities and optional configuration/module/container variants. Deliberate corrections accompany the consolidation: remove warning suppression from build examples, report dependency packages instead of invoking host installers, create org project documentation, correct generated-version dependencies, add real test-compilation targets, and treat GIR warnings as failures. Complete the boxed example's typedef/getters and the abstract type's missing methods; absent required interface execution now returns a recoverable unsupported-operation error. Class-padding guidance requires preserving ABI offsets rather than prescribing a fixed slot count or reverse allocation order.
+
+* Installation migration
+
+Run =make install-skills= from the updated repository. It publishes the new bundle, then archives the six old shared copies if they are tracked by this installer's state markers. It removes the corresponding known compatibility links, even for a selected-tool install, because the old shared destination is retired globally. Local edits remain in =~/.agents/.agent-skills-backups/=. Unrelated names are untouched; untracked old copies are preserved with a warning because their ownership is unknown.
+
+The upstream skills CLI copies complete bundles but does not apply this repository's Make-installer migration. Users of a different installer must remove its old entries through that installer's own workflow to avoid duplicate discovery. This repository's tests use isolated homes and never remove unowned installations.
+
+Two agent definitions now route to =skill-c-project= instead of the retired names. =make install-agents= refreshes those agent copies when needed.
+
+* Validation and limits
+
+=make tests= checks structure, YAML, links, ShellCheck, malformed fixtures, normal installation, and managed/unmanaged migration behavior. =make tests-skills-cli= verifies discovery and byte-for-byte installation of all 11 complete bundles in a temporary project. =make tests-c-project= extracts real C code blocks from the references and compiles them with GCC =-std=gnu89 -Wall -Wextra -Werror -Wformat=2 -Wshadow=, then runs GLib tests for property roundtrips, signal delivery, object destruction, boxed copy lifetime, inherited abstract-type defaults, and missing interface methods.
+
+The C check requires Fedora packages =gcc=, =glib2-devel=, =pkgconf-pkg-config=, and =gawk=; GNU =make= invokes the target. No new packages are installed. These tests validate representative object/interface/value contracts, not every optional scaffold combination, real MCP transport, GUI backend, model selection decision, or the entire Clawtilla application.

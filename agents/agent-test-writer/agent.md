@@ -29,9 +29,7 @@ What this agent can do:
 
 Skills this agent uses:
 
-- `skills/skill-gtest-scaffold/SKILL.md` — Test file structure, fixtures, assertions, Makefile integration
-- `skills/skill-gobject-type/SKILL.md` — Understanding GObject type patterns to test against
-- `skills/skill-gobject-interface/SKILL.md` — Understanding GInterface patterns to test against
+- `skills/skill-c-project/SKILL.md` — Use the tests route for GTest; use types/interfaces routes to understand contracts under test
 
 ## Instructions
 

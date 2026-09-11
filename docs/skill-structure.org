@@ -4,7 +4,7 @@
 #+categories: development skills
 #+created: 2026-09-10T00:00:00-04:00
 #+updated: 2026-09-10T00:00:00-04:00
-#+version: 1.0
+#+version: 1.1
 
 * Scope and source
 
@@ -12,7 +12,7 @@ The repository follows [[https://www.skillsdirectory.com/docs/skill-file-structu
 
 * Organization
 
-All 16 skills have uppercase =SKILL.md= entrypoints, YAML discovery metadata, and the local required sections. Descriptions stay below the recommended 200 characters; detailed routing remains in the body. Seven formerly oversized entrypoints now link to their existing procedures and examples in topic-specific references. Complete large output skeletons live in =templates/= so their source remains intact. References are loaded at the step or feature that needs them.
+All 11 skills have uppercase =SKILL.md= entrypoints, YAML discovery metadata, and the local required sections. Descriptions stay below the recommended 200 characters; detailed routing remains in the body. Seven formerly oversized entrypoints now link to their existing procedures and examples in topic-specific references. Complete large output skeletons live in =templates/= so their source remains intact. References are loaded at the step or feature that needs them.
 
 The course skill keeps its unchanged CSS and JavaScript in =assets/=, its assembly helper in =scripts/=, and its HTML/module brief templates in =templates/=. Its design and interaction reference indexes link to individual topics. The generated course still uses =styles.css=, =main.js=, =_base.html=, =_footer.html=, and =build.sh=; bundle reorganization does not change those output names. Run the assembly helper with Bash as documented; direct execution permissions are not required.
 
@@ -22,13 +22,13 @@ Every entrypoint is at most 500 lines and every reference at most 200. Five temp
 
 | Skill | Template | Lines | Reason |
 |-------+----------+-------+--------|
-| skill-new-c-project | config.mk.template | 241 | One complete build configuration with interacting feature options |
-| skill-new-c-project | rules.mk.template | 261 | One complete set of shared build rules |
-| skill-new-c-project | makefile.mk.template | 244 | One complete top-level build orchestration file |
-| skill-new-c-project | project-app.c.template | 199 | One complete GObject source skeleton with lifecycle and configuration |
-| skill-mcp-server | my-mcp-server.c.template | 221 | One complete server wrapper with lifecycle and handler integration |
+| skill-c-project | scaffold/config.mk.template | 215 | One complete build configuration with interacting feature options |
+| skill-c-project | scaffold/rules.mk.template | 261 | One complete set of shared build rules |
+| skill-c-project | scaffold/makefile.mk.template | 248 | One complete top-level build orchestration file |
+| skill-c-project | scaffold/project-app.c.template | 201 | One complete GObject source skeleton with lifecycle and configuration |
+| skill-c-project | mcp/my-mcp-server.c.template | 221 | One complete server wrapper with lifecycle and handler integration |
 
-Splitting these into fragments would require assembly instructions and make adaptation more error-prone. Their code is preserved verbatim from the original fenced examples. Static CSS and JavaScript assets are copied into output and have no upstream line recommendation; they are not executable agent helpers or documentation references.
+Splitting these into fragments would require assembly instructions and make adaptation more error-prone. Their code derives from the original fenced examples, with C-project consolidation corrections documented in [[file:c-project-skill.org][the C project skill migration]]. Static CSS and JavaScript assets are copied into output and have no upstream line recommendation; they are not executable agent helpers or documentation references.
 
 * Validation
 

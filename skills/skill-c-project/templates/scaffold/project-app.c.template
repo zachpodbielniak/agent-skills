@@ -1,0 +1,201 @@
+/*
+ * Copyright (C) {year}
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* {project}-app.c - Main application object implementation */
+
+#ifndef {PREFIX}_COMPILATION
+#define {PREFIX}_COMPILATION
+#endif
+#include "{project}.h"
+
+typedef struct
+{
+    gboolean running;
+} {Prefix}AppPrivate;
+
+G_DEFINE_TYPE_WITH_PRIVATE({Prefix}App, {prefix}_app, G_TYPE_OBJECT)
+
+/* ── Signal IDs ───────────────────────────────────────────────────── */
+
+enum
+{
+    SIGNAL_STARTED,
+    SIGNAL_STOPPED,
+    N_SIGNALS
+};
+
+static guint signals[N_SIGNALS] = { 0 };
+
+/* ── Property IDs ─────────────────────────────────────────────────── */
+
+enum
+{
+    PROP_0,
+    PROP_RUNNING,
+    N_PROPS
+};
+
+static GParamSpec *properties[N_PROPS] = { NULL };
+
+/* ── GObject overrides ────────────────────────────────────────────── */
+
+static void
+{prefix}_app_get_property(
+    GObject    *object,
+    guint       prop_id,
+    GValue     *value,
+    GParamSpec *pspec
+){
+    {Prefix}App *self;
+    {Prefix}AppPrivate *priv;
+
+    self = {PREFIX}_APP(object);
+    priv = {prefix}_app_get_instance_private(self);
+
+    switch (prop_id) {
+    case PROP_RUNNING:
+        g_value_set_boolean(value, priv->running);
+        break;
+    default:
+        G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
+    }
+}
+
+static void
+{prefix}_app_class_init({Prefix}AppClass *klass)
+{
+    GObjectClass *object_class;
+
+    object_class = G_OBJECT_CLASS(klass);
+    object_class->get_property = {prefix}_app_get_property;
+
+    /**
+     * {Prefix}App:running:
+     *
+     * Whether the application is currently running.
+     */
+    properties[PROP_RUNNING] =
+        g_param_spec_boolean(
+            "running",
+            "Running",
+            "Whether the application is currently running",
+            FALSE,
+            G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+
+    g_object_class_install_properties(object_class, N_PROPS, properties);
+
+    /**
+     * {Prefix}App::started:
+     * @self: the #{Prefix}App that emitted the signal
+     *
+     * Emitted when the application has started.
+     * Connect to this signal to perform post-startup initialization.
+     */
+    signals[SIGNAL_STARTED] =
+        g_signal_new("started",
+                     G_TYPE_FROM_CLASS(klass),
+                     G_SIGNAL_RUN_LAST,
+                     G_STRUCT_OFFSET({Prefix}AppClass, started),
+                     NULL, NULL, NULL,
+                     G_TYPE_NONE, 0);
+
+    /**
+     * {Prefix}App::stopped:
+     * @self: the #{Prefix}App that emitted the signal
+     *
+     * Emitted when the application is stopping.
+     * Connect to this signal to perform cleanup before shutdown.
+     */
+    signals[SIGNAL_STOPPED] =
+        g_signal_new("stopped",
+                     G_TYPE_FROM_CLASS(klass),
+                     G_SIGNAL_RUN_LAST,
+                     G_STRUCT_OFFSET({Prefix}AppClass, stopped),
+                     NULL, NULL, NULL,
+                     G_TYPE_NONE, 0);
+}
+
+static void
+{prefix}_app_init({Prefix}App *self)
+{
+    {Prefix}AppPrivate *priv;
+
+    priv = {prefix}_app_get_instance_private(self);
+    priv->running = FALSE;
+}
+
+/* ── Public API ───────────────────────────────────────────────────── */
+
+/**
+ * {prefix}_app_new:
+ *
+ * Creates a new #{Prefix}App instance.
+ *
+ * Returns: (transfer full): a new #{Prefix}App
+ */
+{Prefix}App *
+{prefix}_app_new(void)
+{
+    return g_object_new({PREFIX}_TYPE_APP, NULL);
+}
+
+/**
+ * {prefix}_app_start:
+ * @self: a #{Prefix}App
+ *
+ * Starts the application and emits the #{Prefix}App::started signal.
+ */
+void
+{prefix}_app_start({Prefix}App *self)
+{
+    {Prefix}AppPrivate *priv;
+
+    g_return_if_fail({PREFIX}_IS_APP(self));
+
+    priv = {prefix}_app_get_instance_private(self);
+    priv->running = TRUE;
+    g_object_notify_by_pspec(G_OBJECT(self), properties[PROP_RUNNING]);
+    g_signal_emit(self, signals[SIGNAL_STARTED], 0);
+}
+
+/**
+ * {prefix}_app_stop:
+ * @self: a #{Prefix}App
+ *
+ * Stops the application and emits the #{Prefix}App::stopped signal.
+ */
+void
+{prefix}_app_stop({Prefix}App *self)
+{
+    {Prefix}AppPrivate *priv;
+
+    g_return_if_fail({PREFIX}_IS_APP(self));
+
+    priv = {prefix}_app_get_instance_private(self);
+    g_signal_emit(self, signals[SIGNAL_STOPPED], 0);
+    priv->running = FALSE;
+    g_object_notify_by_pspec(G_OBJECT(self), properties[PROP_RUNNING]);
+}
+
+/*
+ * Version info implementation — placed here since this is always compiled.
+ */
+
+void
+{prefix}_get_version(
+    guint *major,
+    guint *minor,
+    guint *micro
+){
+    if (major) *major = {PREFIX}_VERSION_MAJOR;
+    if (minor) *minor = {PREFIX}_VERSION_MINOR;
+    if (micro) *micro = {PREFIX}_VERSION_MICRO;
+}
+
+const gchar *
+{prefix}_get_version_string(void)
+{
+    return {PREFIX}_VERSION_STRING;
+}

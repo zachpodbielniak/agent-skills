@@ -194,6 +194,27 @@ then
 		bundle="$(dirname -- "${source}")"
 		process_entry skills "${bundle}" "$(basename -- "${bundle}")"
 	done
+	# Publish the replacement first, then retire only copies tracked by this installer.
+	# Removed source directories cannot otherwise be discovered during reinstall.
+	if [[ "${action}" == install && -f "${repo_dir}/skills/skill-c-project/SKILL.md" ]]
+	then
+		for retired in skill-new-c-project skill-gobject-type skill-gobject-interface \
+			skill-gtest-scaffold skill-makefile-template skill-mcp-server
+		do
+			if [[ -f "${state_dir}/skills/${retired}" ]]
+			then
+				action=uninstall
+				selected_tool="${tool}"
+				tool=all
+				process_entry skills "${repo_dir}/skills/${retired}" "${retired}"
+				tool="${selected_tool}"
+				action=install
+			elif [[ -e "${shared_dir}/skills/${retired}" || -L "${shared_dir}/skills/${retired}" ]]
+			then
+				printf 'Unmanaged retired skill remains discoverable; preserved: %s\n' "${shared_dir}/skills/${retired}" >&2
+			fi
+		done
+	fi
 fi
 if [[ "${selection}" != skills ]]
 then

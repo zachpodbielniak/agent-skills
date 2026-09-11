@@ -13,7 +13,7 @@ The repository is directly installable with =npx skills add <repo_url>=. Each =s
 #+begin_src bash
 npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills
 npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --list
-npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-gobject-type --agent opencode --global
+npx skills add git@git-ssh.podbielniak.com:zachpodbielniak/agent-skills --skill skill-c-project --agent opencode --global
 npx skills add ./agent-skills
 #+end_src
 
@@ -75,3 +75,7 @@ Old =~/.claude/commands/skill-<name>.md= and OpenCode =SKILL.md= links are remov
 - [[https://opencode.ai/docs/agents/][OpenCode agent locations]]
 - [[https://docs.x.ai/build/features/skills-plugins-marketplaces][Grok skills and Claude compatibility]]
 - [[https://code.claude.com/docs/en/sub-agents][Claude agent locations and metadata]]
+
+* C skill consolidation
+
+=skill-c-project= replaces the six former project/GObject/interface/GTest/Makefile/MCP skills. The Make installer publishes the replacement and archives managed retired bundles and their known links. Unmanaged retired copies are preserved with a warning. See [[file:c-project-skill.org][the consolidation guide]] for the route mapping, migration boundaries, and validation. Refresh changed agent references with =make install-agents= when using the bundled agent definitions.
