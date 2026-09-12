@@ -1,0 +1,44 @@
+#+title: Review and repair skill
+#+description: Documentation and test assessment, routine repairs, PR completion, and explicit review-only overrides
+#+authors: Zach, Codex
+#+categories: development skills review
+#+created: 2026-09-12T12:00:00-04:00
+#+updated: 2026-09-12T12:00:00-04:00
+#+version: 1.0
+
+* Behavior
+
+=skill-review= is the repository-owned review workflow. It reviews behavior, meaningful tests, and proper documentation together, repairs clear gaps, validates the final result, and completes the selected integration. The C/GLib reviewer agent now follows that workflow instead of refusing edits by default. The installed generic review chooser is outside this repository and was not changed.
+
+For a PR review, the default scope includes review-owned repair commits, normal publication to the actual source branch, and merge into the PR's actual target after required checks and repository approval/protection conditions. It does not assume local master is the target. Local-only reviews do not imply remote publication, and explicit review-only, no-edit, no-push, or no-merge instructions restrict the corresponding actions. No live PR, installation, or remote branch is changed by adding this skill.
+
+* Routine work versus escalation
+
+Missing regression tests, stale help, absent API ownership annotations, small correctness fixes, and omitted build/test registrations are normally repaired directly. Assess existing coverage before adding redundant tests, and update the documentation source of truth rather than just generated output. Documentation-only changes use documentation/structure checks; formatting-only changes do not require artificial tests.
+
+Escalation is for material redesign, compatibility/migration decisions, or substantial new infrastructure. Severity alone does not make a fix substantial: a severe defect with a clear small repair should be repaired and tested. A narrow unresolved defect, unavailable required check, permission problem, or mandatory approval can still prevent safe completion; report that concrete boundary without presenting it as substantial engineering work or merging anyway.
+
+* Review exercises
+
+The following are manual walkthroughs of the written workflow, not live forge operations or independently executed reviews.
+
+| Request/context | Expected execution from the skill |
+|-----------------+-----------------------------------|
+| Parser PR lacks a regression and configuration docs | Trace intended behavior, add the case/docs and any clear bug fix, run checks, push to source, merge verified result |
+| Existing tests already cover the changed error path | Confirm assertions and runner behavior; avoid redundant coverage or a manufactured finding |
+| Docs-only PR has broken examples | Correct examples, validate docs, merge without inventing C/Bash tests |
+| Review only, no edits | Assess docs/tests/code and return evidence; no commits, push, or merge |
+| Review PR, do not merge | Make/validate scoped repairs and publish if permitted; leave PR open |
+| Review local unstaged change | Preserve unrelated work; make only scoped local repairs; no implied remote operation |
+| PR target is a release branch | Read metadata and integrate into that target, never assume master |
+| Contributor advances source during repair | Fetch/integrate normally, reassess and revalidate; never force-push |
+| Fork source rejects push | Retain repair commit, report access boundary, do not merge unfixed head |
+| Green CI belongs to an earlier SHA | Recheck repaired head and current integration state before merging |
+| Squash merge completes | Verify forge merged result/target content; do not require repair-commit ancestry |
+| Migration needs a data-loss/backfill decision | Finish independent routine fixes; explain substantial remaining decision and retain work |
+
+The cold-read review checked that both reference guides are reachable, that PR versus local authorization is explicit, that missing docs/tests lead to implementation rather than advisory-only output, and that a concrete unresolved blocker is not waived. Agent instructions now reference the same workflow so its prior no-edit default cannot contradict these routes.
+
+* Validation
+
+Run =bash scripts/validate-skills.sh skills/skill-review= and =make tests=, plus =git diff --check=. Check the C reviewer's repository-root-relative skill references and required sections manually. No executable review automation was added, so artificial tests matching instruction wording would not establish behavior. Existing repository structure, Bash fixture, ShellCheck, and installer checks cover packaging regressions; live forge workflows and model behavior remain untested integrations.
