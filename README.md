@@ -30,6 +30,7 @@ agent-skills/
 │   ├── README.md                     Skill format specification
 │   ├── skill-skill-writer/           Meta-skill: writes new skills
 │   ├── skill-agent-writer/           Skill: writes new agents
+│   ├── skill-bash-project/           Bash commands, filters, wrappers, state, and workflows
 │   ├── skill-c-project/              C libraries, CLI/TUI, daemons, GTK/web, plugins, builds
 │   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C

@@ -1,0 +1,52 @@
+#+title: Bash project skill research and validation
+#+description: Small command patterns, selected orchestration lessons, and tested examples
+#+authors: Zach, Codex
+#+categories: development skills bash
+#+created: 2026-09-12T12:00:00-04:00
+#+updated: 2026-09-12T12:00:00-04:00
+#+version: 1.0
+
+* Scope
+
+=skill-bash-project= complements the C project skill with a deliberately smaller single-command-first workflow: six focused references and one complete executable example. It covers Bash contracts, CLI composition, streams/data, state/processes, optional multi-script organization, and verification. It does not prescribe an OS image tree, privileged bootstrap, framework, or container for a small shell tool.
+
+The dotfiles script skill delegates its Bash implementation and wrapper guidance to this bundle while retaining source-placement and other-language guidance. Its placement rule now follows individual command symlinks into their managed repository rather than assuming that the containing bin directory is itself a symlink. Select both bundles when installing the dotfiles skill individually for Bash work. This change does not install skills into the live agent environment.
+
+* Read-only research
+
+Inspected the actual sources behind representative installed commands, plus build/runtime helpers, recipes, and tests in the larger shell repository. Scripts were read, not sourced or executed. Credential files and live configuration data were not needed. Checked tracked status for the principal cited script/build/test files; those paths were clean. The command-source repository snapshot was =36badd0=; the orchestration repository snapshot was =21da29b=. Names below identify inspected source responsibilities; reusable skill references contain abstract principles rather than a required source-repository lookup.
+
+| Source responsibility | Inspected examples | Reusable result |
+|-----------------------+--------------------+-----------------|
+| Line composition and predicates | append, between, contains, filter_dedupe | Explicit stdin/stdout and predicate status; literals versus regex; final-record and buffering semantics |
+| Command boundary | batch, bash_run, clapper-launcher | Preserve argv arrays; use exec for a transparent wrapper; isolate intentional shell-source execution |
+| Stateful output | cache_cmd | Private cache paths, complete-success publication, TTL parsing, scoped cleanup, documented partial stdout |
+| Human review and terminal context | confirm, bulk_rename, emacsclient_tty | Separate prompt terminal from data input; reviewed file mappings; session-aware editor boundary |
+| Structured configuration | dotenv and the larger build's YAML helpers | Data parsing is distinct from executing shell text; validate syntax and node kind before effects |
+| Shared and staged code | common header, build common helpers, numbered stage invocation, imported justfiles | Definitions versus initialization, explicit order and process scope, narrow shared helpers |
+| External command construction | image-builder wrapper and retry helper | Optional argv arrays, same-file handling, bounded retry/status, download before consuming |
+| Realistic shell tests | boot-hook and build-platform fixtures | Private paths, mocked external effects, controlled identity/environment, inherited Make variable isolation |
+
+* Observations are not universal rules
+
+- Some line helpers buffer all input or omit an unterminated final record. The new filter example streams and explicitly normalizes that record to newline termination; it is not a byte-preserving binary filter.
+- A cache utility intentionally accepts shell source. That is not the contract of an ordinary argv wrapper, so the guide distinguishes the two rather than universally banning or recommending =bash -c=.
+- A batch script preserves command arguments but waits under errexit. The guide requires explicit collection/cancellation of owned children so the first failed wait cannot silently abandon the rest; it does not claim the original implementation already guarantees this.
+- Large common headers may query their environment while being sourced, and some predicates print numeric booleans. New shared-library guidance separates initialization and recommends shell status predicates unless compatibility requires the printed contract.
+- A YAML helper checks document syntax and sequence kinds because successful empty output had hidden malformed configuration. The guide preserves that distinction and asks each target to define absent/null semantics rather than assuming every parser distinguishes them automatically.
+- The OS build's retries and ordered steps are useful organizational evidence. Root privileges, installed absolute paths, package installation, boot hooks, and architecture-specific deployment are excluded from generic script defaults.
+- The larger test runner contains checks after unguarded commands under =set -e=. The new guide instead requires explicit status collection; source inspection is not a passed regression test or an endorsement of every source idiom.
+
+* Resource routing
+
+The entrypoint always loads shell contracts and conditionally selects the six topic guides. A new stdin filter uses CLI/composition and stream handling; state and larger-workflow references are unnecessary. A cached command additionally loads state/processes. A multi-step maintenance tool loads growth/configuration guidance and tests with mocked effects; it does not inherit OS installation behavior. A sourced helper leaves caller shell state alone. These walkthroughs check the skill's routing and scope without generating a full Bash framework.
+
+* Validation
+
+=make tests-bash-project= checks the actual bundled template with =bash -n= and ShellCheck, then runs fixture inputs and compares output files. It covers literal shell punctuation, spaces/backslashes, blank records, Unicode, unterminated final records, empty input, empty prefix, help/license, option-looking filenames, unknown/missing flags, extra operands, missing files/directories, and output failure through =/dev/full=. The test does not execute the researched utilities or any live OS operation.
+
+=make tests= includes this check alongside skill structure/link validation, ShellCheck, structure regression fixtures, and isolated installation tests. Packages for these checks are =bash=, =ShellCheck=, =coreutils=, =diffutils=, =make=, =gawk=, =yq= (Mike Farah v4), =git=, =findutils=, and =ripgrep=. Existing complete C template size advisories remain unrelated to the smaller Bash bundle. No build or installed-host mutation is needed.
+
+* Primary reference
+
+[[https://www.gnu.org/software/bash/manual/html_node/Command-Execution-Environment.html][The GNU Bash execution environment]] documents command-substitution/subshell behavior; the skill additionally makes explicit propagation requirements at conditional-function boundaries. Local source observations supply the practical composition and lifecycle examples.

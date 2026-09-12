@@ -15,6 +15,10 @@ Generates scripts that follow the exact conventions of an established dotfiles r
 - When porting functionality from one language to another within dotfiles
 - When adding a wrapper script for a container or flatpak application
 
+## Prerequisites
+
+- For Bash work, the explicitly referenced `skill-bash-project` bundle alongside this skill; install both bundles when selecting skills individually.
+
 ## Instructions
 
 ### 1. Gather Requirements
@@ -26,133 +30,17 @@ Generates scripts that follow the exact conventions of an established dotfiles r
 | **Description** | Yes | — | One-line description of what it does |
 | **Arguments** | No | none | CLI arguments and flags |
 | **Dependencies** | No | none | Required tools/libraries |
-| **Distrobox** | No | auto | Whether it needs the `dev` container |
+| **Runtime environment** | No | current environment | Use an existing explicit wrapper only when required; missing dependencies do not authorize automatic container entry |
 
 ### 2. File Location
 
-Scripts go in `~/.dotfiles/bin/scripts/{script_name}`. They are symlinked to `~/.local/bin/scripts/` via `stow`.
+Scripts normally live in `~/.dotfiles/bin/scripts/{script_name}`. Inspect the actual Stow layout: individual commands under `~/bin/scripts` may link to those sources, and other installations may use a different bin directory. Edit the managed source, not the symlink path.
 
 ### 3. Generate Bash Script
 
-```bash
-#!/bin/bash
+Read [Bash project guidance](../skill-bash-project/SKILL.md) for the Bash branch. It owns CLI parsing, stdin/stdout, quoting, error propagation, state, wrappers, and verification; load only its relevant references. Start with a single script and use its complete line-filter template only when that behavior fits. The dotfiles skill adds placement and installation conventions, not a second Bash parser or architecture.
 
-# dotfiles - Personal configuration files and scripts
-# Copyright (C) 2026  Zach Podbielniak
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
-#
-# You should have received a copy of the GNU Affero General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-set -euo pipefail
-
-readonly SCRIPT_NAME=$(basename "$0")
-
-# ============================================================================
-# Help
-# ============================================================================
-
-usage () {
-	cat << EOF
-${SCRIPT_NAME} - {One-line description}
-
-USAGE:
-	${SCRIPT_NAME} [OPTIONS] ARG1 [ARG2...]
-
-OPTIONS:
-	-h, --help      Show this help message
-	--license       Show license information
-	-v, --verbose   Verbose output
-	{additional options}
-
-EXAMPLES:
-	${SCRIPT_NAME} file.txt
-	${SCRIPT_NAME} --verbose input.csv output.csv
-
-DESCRIPTION:
-	{Detailed description of what the script does, how it works,
-	and any important notes about behavior.}
-
-EOF
-}
-
-show_license () {
-	cat << 'EOF'
-dotfiles - Personal configuration files and scripts
-Copyright (C) 2026  Zach Podbielniak — AGPLv3
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-EOF
-}
-
-# ============================================================================
-# Parse arguments
-# ============================================================================
-
-verbose=false
-{other_defaults}
-
-if [[ $# -lt 1 ]]; then
-	usage >&2
-	exit 1
-fi
-
-while [[ $# -gt 0 ]]; do
-	case "$1" in
-		-h|--help)
-			usage
-			exit 0
-			;;
-		--license)
-			show_license
-			exit 0
-			;;
-		-v|--verbose)
-			verbose=true
-			shift
-			;;
-		--)
-			shift
-			break
-			;;
-		-*)
-			echo "${SCRIPT_NAME}: unknown option '$1'" >&2
-			echo "Try '${SCRIPT_NAME} --help' for more information." >&2
-			exit 1
-			;;
-		*)
-			break
-			;;
-	esac
-done
-
-# ============================================================================
-# Main
-# ============================================================================
-
-{implementation}
-```
-
-**Key conventions:**
-- `set -euo pipefail` — always
-- `readonly SCRIPT_NAME=$(basename "$0")` — for self-referencing in help
-- `usage()` function with heredoc showing USAGE, OPTIONS, EXAMPLES, DESCRIPTION
-- `show_license()` function with AGPLv3 summary
-- Parse arguments with `while/case` loop (not getopts — supports long options)
-- Unknown options print error to stderr and exit 1
-- `--` separator support for positional args after flags
+Resolve the individual installed command symlink and edit the managed source in the dotfiles worktree. Run `bash -n`, ShellCheck, and the relevant invocation/fixture checks before reporting completion.
 
 ### 4. Generate Python Script
 
@@ -398,49 +286,20 @@ main(int argc, char **argv)
 
 ### 6. Wrapper Script Pattern
 
-For wrapping container or flatpak applications:
-
-```bash
-#!/bin/bash
-
-# dotfiles - Personal configuration files and scripts
-# Copyright (C) 2026  Zach Podbielniak
-#
-# [license header...]
-
-set -euo pipefail
-
-exec flatpak --user run com.example.App "$@"
-```
-
-Or for distrobox wrapping:
-
-```bash
-#!/bin/bash
-
-# [license header...]
-
-set -euo pipefail
-
-if [[ "${CONTAINER_ID:-}" != "dev" ]]; then
-	exec distrobox enter dev -- "$0" "$@"
-fi
-
-exec /usr/bin/actual-command "$@"
-```
+For Bash wrappers read [CLI and composition](../skill-bash-project/references/cli-and-composition.md). Preserve exact argv and child status; use `exec` when there is no post-processing. Keep an explicitly requested Flatpak/Podman/container wrapper thin and document its runtime. Do not automatically enter a container merely because a dependency is missing.
 
 ### 7. Conventions Summary
 
 | Aspect | Bash | Python | C/Crispy |
 |--------|------|--------|----------|
 | **Shebang** | `#!/bin/bash` | `#!/usr/bin/python3` | `#!/usr/bin/env crispy` |
-| **Safety** | `set -euo pipefail` | — | `g_return_*` preconditions |
+| **Safety** | Strict executable default plus explicit error handling; sourced libraries preserve caller options | — | `g_return_*` preconditions |
 | **Args** | `while/case` loop | `argparse` | `GOptionContext` |
 | **Help** | `usage()` heredoc | `argparse` auto | `GOptionContext` auto |
 | **License** | `show_license()` | `--license` flag | `--license` flag |
 | **Colors** | ANSI inline | `_c()` helper | `_c()` helper |
 | **NO_COLOR** | `$NO_COLOR` check | `os.environ` check | `g_getenv()` check |
-| **Distrobox** | manual check | auto re-exec block | not needed (crispy) |
+| **Distrobox** | only an explicitly needed wrapper | auto re-exec block | not needed (crispy) |
 | **Errors** | `echo >&2; exit 1` | `sys.exit(1)` | `g_printerr; return 1` |
 
 ## Output Format
@@ -457,13 +316,13 @@ exec /usr/bin/actual-command "$@"
 - `set -euo pipefail`
 - `usage()` showing: `json-fmt [OPTIONS] [FILE]`, reads stdin if no file
 - `--compact` flag for minified output
-- Uses `python3 -m json.tool` or `jq` as backend
+- Uses an available structured-data tool with its implementation/version verified
 - Proper error handling for invalid JSON
 
 ## Constraints
 
 - Never omit the AGPLv3 license header
-- Never omit `set -euo pipefail` in bash scripts
+- Follow the Bash guide's strict executable default and explicit error handling; sourced helpers must preserve caller shell options
 - Never use `//` comments in C scripts
 - Never import third-party Python packages before the distrobox check
 - Always include `-h/--help` and `--license` flags

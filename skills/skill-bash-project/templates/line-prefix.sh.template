@@ -1,0 +1,77 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Prefix text records without interpreting the prefix as shell or printf syntax.
+set -euo pipefail
+
+usage () {
+	# Help is independent of input files and optional runtime dependencies.
+	cat <<'HELP'
+line-prefix - Prefix each input line
+Usage: line-prefix [--prefix TEXT] [--] [FILE]
+Options:
+  -h, --help       Show help
+  --license        Show license information
+  -p, --prefix     Literal prefix (default: empty)
+Examples:
+  printf 'one\ntwo\n' | line-prefix --prefix '> '
+  line-prefix --prefix='- ' -- report.txt
+  line-prefix -- -filename
+Reads stdin when FILE is omitted; normalizes a final record to a newline.
+Empty input emits nothing. Options stop at the first filename.
+Exit status: 0 success, 2 usage error, nonzero for input/output failure.
+HELP
+}
+
+prefix_lines () {
+	# read preserves whitespace/backslashes; retain a final unterminated record.
+	local prefix="${1}"
+	local line=''
+	while IFS= read -r line || [[ -n "${line}" ]]
+	do
+		printf '%s%s\n' "${prefix}" "${line}" || return "$?"
+	done
+}
+
+main () {
+	# Parse all wrapper-owned flags before opening input or writing output.
+	local prefix=''
+	while [[ $# -gt 0 ]]
+	do
+		case "${1}" in
+			-h|--help) usage; return 0 ;;
+			--license)
+				printf '%s\n' 'AGPL-3.0-or-later; https://www.gnu.org/licenses/agpl-3.0.html'
+				return 0 ;;
+			-p|--prefix)
+				if [[ $# -lt 2 ]]
+				then
+					printf '%s\n' 'line-prefix: prefix value required' >&2
+					return 2
+				fi
+				prefix="${2}"
+				shift 2 ;;
+			--prefix=*) prefix="${1#*=}"; shift ;;
+			--) shift; break ;;
+			-*) printf 'line-prefix: unknown option: %s\n' "${1}" >&2; return 2 ;;
+			*) break ;;
+		esac
+	done
+	if [[ $# -gt 1 ]]
+	then
+		printf '%s\n' 'line-prefix: expected at most one input file' >&2
+		return 2
+	fi
+	if [[ $# -eq 1 ]]
+	then
+		if [[ -d "${1}" ]]
+		then
+			printf 'line-prefix: input is a directory: %s\n' "${1}" >&2
+			return 1
+		fi
+		prefix_lines "${prefix}" < "${1}"
+	else
+		prefix_lines "${prefix}"
+	fi
+}
+
+main "$@"
