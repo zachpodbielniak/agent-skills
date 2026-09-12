@@ -30,15 +30,15 @@ Files are placed alongside existing source files in the project's `src/` directo
 
 ## Examples
 
-**Input:** "Create a final GObject type called GstRenderer in the GST namespace that has a `width` and `height` property and a `frame-ready` signal"
+**Input:** "Create a final GObject type called DemoRenderer in the DEMO namespace that has a `width` and `height` property and a `frame-ready` signal"
 
-**Output:** `gst-renderer.h` + `gst-renderer.c` with:
-- `G_DECLARE_FINAL_TYPE(GstRenderer, gst_renderer, GST, RENDERER, GObject)`
-- `G_DEFINE_FINAL_TYPE_WITH_PRIVATE(GstRenderer, gst_renderer, G_TYPE_OBJECT)`
+**Output:** `demo-renderer.h` + `demo-renderer.c` with:
+- `G_DECLARE_FINAL_TYPE(DemoRenderer, demo_renderer, DEMO, RENDERER, GObject)`
+- `G_DEFINE_FINAL_TYPE_WITH_PRIVATE(DemoRenderer, demo_renderer, G_TYPE_OBJECT)`
 - Properties: `width` (uint), `height` (uint) with get/set
 - Signal: `frame-ready` with `G_SIGNAL_RUN_LAST`
-- `gst_renderer_new()` constructor
-- `gst_renderer_finalize()` cleanup
+- `demo_renderer_new()` constructor
+- `demo_renderer_finalize()` cleanup
 
 ## Constraints
 

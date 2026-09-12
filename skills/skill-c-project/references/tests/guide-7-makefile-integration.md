@@ -19,11 +19,12 @@ $(OUTDIR)/test-%: $(OBJDIR)/tests/test-%.o $(OUTDIR)/$(LIB_SHARED_FULL)
 TEST_LDFLAGS := -L$(OUTDIR) -l$(LIB_NAME) $(LDFLAGS) -Wl,-rpath,$(OUTDIR)
 
 # Run all tests
-# Compile the suite independently of executing it.
-.PHONY: tests
-tests: lib $(TEST_BINS)
+# Build and execute through either documented suite target.
+.PHONY: tests test
+tests: test
 
 test: lib $(TEST_BINS)
+	@test -n "$(strip $(TEST_BINS))" || { echo "No test binaries configured" >&2; exit 1; }
 	@echo "Running tests..."
 	@failures=0; \
 	for test in $(TEST_BINS); do \

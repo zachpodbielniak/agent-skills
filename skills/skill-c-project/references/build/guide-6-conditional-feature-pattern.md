@@ -14,6 +14,8 @@ WAYLAND_AVAILABLE := 1
 CFLAGS_BASE += -DHAVE_WAYLAND=1
 DEPS_CFLAGS += $(shell $(PKG_CONFIG) --cflags $(WAYLAND_DEPS))
 DEPS_LIBS   += $(shell $(PKG_CONFIG) --libs $(WAYLAND_DEPS))
+else
+$(error BUILD_WAYLAND=1 requested but required modules are missing: $(WAYLAND_DEPS))
 endif
 endif
 

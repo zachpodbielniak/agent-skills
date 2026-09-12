@@ -4,8 +4,8 @@ Collect the following parameters. Items marked with a default can be inferred if
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| **Project name** | Yes | — | kebab-case (e.g., `my-tool`, `bacon`, `gst`) |
-| **Prefix** | Yes | — | Short UPPER prefix for macros/types (e.g., `BACON`, `GST`, `LC`, `POD`) |
+| **Project name** | Yes | — | kebab-case (e.g., `my-tool`, `bacon`, `demo`) |
+| **Prefix** | Yes | — | Short UPPER prefix for macros/types (e.g., `BACON`, `DEMO`, `LC`, `POD`) |
 | **Description** | Yes | — | One-line project description |
 | **Build mode** | No | `both` | `library`, `executable`, or `both` |
 | **API version** | No | `1.0` | Library API version (used in soname and pkg-config) |

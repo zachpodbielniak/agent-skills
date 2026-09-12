@@ -1,0 +1,106 @@
+#+title: C project architecture research and skill review
+#+description: Abstracted patterns, source evidence, scope decisions, and realistic routing checks
+#+authors: Zach, Codex
+#+categories: development skills architecture
+#+created: 2026-09-12T12:00:00-04:00
+#+updated: 2026-09-12T12:00:00-04:00
+#+version: 1.0
+
+* Research method and scope
+
+Read five requested local repositories without changing them, inspecting architecture/build instructions, representative public contracts, implementations, and regression tests. All five tracked source trees were clean during inspection. Source is more authoritative than architecture prose where they disagree. This is a comparative architecture study, not a claim to have executed or audited every line of all five applications. No source application was built or launched for this documentation task.
+
+The installed skill names principles and capabilities, not the source projects. The evidence IDs below preserve a way to locate inspected source content without making local checkout paths or product names part of reusable instructions. With the relevant repository available, =git show <blob-id>= retrieves that file; =git ls-tree -r <commit>= maps its blob to the original path. These IDs are research provenance, not dependencies for skill execution.
+
+* Coverage and abstraction
+
+| Source role | Observed implementation and regression evidence | Abstracted guidance |
+|-------------+-------------------------------------------------+---------------------|
+| A: provider library and terminal clients | Shared HTTP/subprocess mechanics; typed event interface; controller and observable transcript; thin CLI and TUI; reset detaches callbacks; private-context source teardown; fixture-driven terminal output | libraries-and-adapters.md, cli-tui.md, async-contexts.md |
+| B: daemon with GTK/web clients | Shared library and IPC client; prepare/worker/apply startup; status/heartbeat during blocked provisioning; replay completeness and resync; page-private GTK state; bounded web caches; schema-generated defaults/docs | daemon-services.md, events-and-persistence.md, gtk-clients.md, configuration.md |
+| C: C full-stack web application | Semantic field descriptors; shared write/query boundary; metadata-derived forms and machine surfaces; optional staged objects with versions; dependency-resolved feature registry; separate CLI/server link closures | data-models.md, web-applications.md, modules-and-plugins.md, verification.md |
+| D: modular graphical application | Abstract views/windows and backend factories; typed hook manager; module configuration; fake backend tests checking active selection before notification | architecture.md, backends.md, modules-and-plugins.md |
+| E: modular terminal/rendering system | Per-hook priority dispatch; native module loader; plain render-context vtable; normalized shortcut tests; mock rendering ops alongside native backend checks | modules-and-plugins.md, backends.md, verification.md |
+
+Additional reads included configuration precedence, generated-file drift checks, HTTP escaping and framing bounds, subprocess stream completion, source dependency files, flag stamps, GIR arguments, and plugin prerequisites. References retain existing detailed types, interfaces, tests, builds, scaffold variants, and MCP examples instead of replacing them with architecture prose.
+
+* Observations versus recommendations
+
+- The source applications demonstrate the shared-core and adapter patterns; the skill recommends choosing only the parts warranted by the target task. They do not establish that every utility needs a daemon, generic registry, or plugin loader.
+- One source's architecture prose describes a narrower backend set than its current factory implements. The skill separates compile-time compatibility from runtime capability instead of copying that stale exclusivity rule.
+- Native loaders make successful static-type plugins resident. The guide strengthens that into a conservative rule covering registration failure too: a plugin can have registered types before returning an invalid type or duplicate identity. This is a lifecycle inference, not a claim that every inspected loader already handles all those paths.
+- A shared database save function demonstrates convergence of writers, but sequential audit/event calls do not prove transactional durability. The guide asks the target to specify atomicity and use a transaction/outbox only when its guarantee requires it.
+- A web source compares request-origin information. The guide does not generalize an untrusted Host comparison into a universal CSRF defense; deployment-specific trusted origins/session protections still apply.
+- Some sources use synchronous frontend requests, warning suppressions, nonpreferred formatting, or a different C mode. The skill preserves useful reentrancy lessons while preferring async presentation and the user's GCC gnu89, TAB, and zero-warning conventions for generated code.
+- Source test names and comments identify useful regressions, but they were inspected rather than executed. Their outcomes are not reported as passed tests for this change.
+
+* Source content anchors
+
+| Role and inspected responsibility | Commit | Git blob |
+|-----------------------------------+--------+----------|
+| A: shared client transport | =82705d20991c= | =5da3609c9a5d2a14a9cdae1b8af28a2234b99b20= |
+| A: subprocess lifetime | =82705d20991c= | =541571f3b671420b2174f8291792ef1cfd22cdac= |
+| A: canonical controller | =82705d20991c= | =51d007e6658654baf5c075cbf43c278360c9118a= |
+| A: observable transcript | =82705d20991c= | =185b9e673f8e8db07fb531fcad3b68a102e3e32c= |
+| A: terminal reset and rendering | =82705d20991c= | =4bae9834cb64b12cba13c63690b13a0c389cf33e= |
+| A: real frontend fixture | =82705d20991c= | =c7b0448dfa56ade47cd8d5a79e014713d480749a= |
+| A: private-source regression | =82705d20991c= | =c6a6810d90dec4f617e2af29a2deafdf5cba8166= |
+| B: service lifecycle and workers | =88a88fee7d61= | =1a6dc3a6216a3dc50fd978bcb34b6a3c8af43903= |
+| B: replay completeness | =88a88fee7d61= | =b4606d59be5d84b4401b31118d923ffd0f1d79be= |
+| B: reconnect client | =88a88fee7d61= | =b0525ea1fad79940eb736b0532fa8f32bb8facea= |
+| B: GTK private boundary | =88a88fee7d61= | =43410e9417eab84bb9eef14b207c8c9bdb3a63f6= |
+| B: web presentation cache | =88a88fee7d61= | =a4dfbe7ba403155b8d966d15d1329c1da1fbaa67= |
+| B: generated configuration | =88a88fee7d61= | =ac2f5e657b30dffd7a9d5a59bb3169e6b2a5000e= |
+| B: stalled-service regression | =88a88fee7d61= | =27a0c5dab3894072d4a1669aaa06f945ad16a5d0= |
+| C: retained semantic metadata | =1d266af1802d= | =b10e1fd2f3808ad63f853c74c5ce0de964aa7bf3= |
+| C: shared save boundary | =1d266af1802d= | =7dbf0f2c07c4a76cd6698a73f27c8e5bcc414bde= |
+| C: HTTP write pipeline | =1d266af1802d= | =45a5d97aa5a8c2513ff10869cc86c98a04f67e5d= |
+| C: feature dependency registry | =1d266af1802d= | =bbd7adda397584233e3c19f9b38dcbfacf2b37e4= |
+| C: staged-object regression | =1d266af1802d= | =9b69d85230bceb8081388e830755998c43b86be3= |
+| C: consumer build separation | =1d266af1802d= | =65f3fbf537ca483fa4c223c48beabb2c76886216= |
+| D: backend composition | =e7344cd482c1= | =e0e969e8fe8edf78bb053e45f323c8e433da7840= |
+| D: hooks and module loading | =e7344cd482c1= | =eb417df3f82764b2f0dc6778f562e04cc3912a61= |
+| D: model/native lifecycle test | =e7344cd482c1= | =6863c58d5b8789fa54906900ae79a226d09b6abc= |
+| E: per-hook dispatch and loader | =0c56dea2c908= | =e73c02d565935d2b6c47dfc6c8c4dfcce1383889= |
+| E: plain rendering contract | =0c56dea2c908= | =0e10f8ca4a4eabc42a4da0472751ea7e408a1595= |
+| E: real shortcut regression | =0c56dea2c908= | =38cbd7f08e9c1d00a531c0f870757306792aa61e= |
+| E: mock rendering contract | =0c56dea2c908= | =eda1823d1259ac62286c5f63d82eefd2c6c4e5b2= |
+
+* Realistic skill walkthroughs
+
+Manual routing review used the completed entrypoint and followed its linked guides. These are review exercises, not generated/compiled full applications.
+
+** One field in an existing C web application
+
+Input: add a multiline notes field to existing generated record forms and the API. The route is conventions -> data models -> web applications -> verification. The result specifies one field declaration/registration, preserved kind and declaration order, existing save validation, HTML and serialization consumers, a populated-database migration check where needed, and matching conflict behavior. It does not scaffold a new server or introduce mandatory approval. Review found no missing reference dependency.
+
+** A TUI beside an existing CLI
+
+Input: add live terminal progress and cancellation to a batch client. The route is architecture -> libraries/adapters -> CLI/TUI -> async contexts. The result shares the controller and observable records, isolates terminal state and ncurses dependencies, preserves machine stdout, and explicitly tests reset followed by late completion. Headless frontend output can exercise the full parser/controller/render projection; PTY tests remain necessary for real terminal restoration.
+
+** Slow daemon work with GTK and web clients
+
+Input: expose a slow job-start operation through desktop and web controls. The route covers daemon service preparation/worker/application, reusable client transport, GTK generation/reentrancy, web route pipeline, and replay completeness. The result places the invariant in the service, uses a stable operation ID, keeps the loop responsive, rejects stale completion after removal, and refreshes state after replay gaps. It does not make either frontend a storage owner.
+
+** A plugin used by two graphical backends
+
+Input: add an optional overlay and configurable shortcut. The route is module/plugin lifecycle -> backend rendering/input contract -> configuration -> verification. The result distinguishes consumable input from broadcast drawing, gives priority ties a deterministic rule, handles missing optional render ops, registers defaults/discovery, builds the real plugin before loader tests, and checks backend parity separately from fake ops. Inspection of older scaffold routes found an external source-path dependency; it was replaced with the self-contained lifecycle guide.
+
+** Focused GObject change
+
+Input: add one boxed result type. The route stays conventions -> types -> relevant ownership tests. No daemon, metadata framework, GTK, web, or plugin subsystem is added. Existing complete type/interface/reference tests remain applicable.
+
+* Validation boundaries
+
+Run =bash scripts/validate-skills.sh skills/skill-c-project=, =make tests=, =make tests-c-project=, and =git diff --check=. The first two validate bundle links/metadata, shell checks, structural fixtures, and isolated installation behavior; the C target compiles/runs representative existing object/interface/boxed contracts. Existing oversized complete-template advisories are documented in [[file:skill-structure.org][the structure audit]]. New topic references remain below the size recommendation.
+
+Check that the five source project names are absent from the installed bundle and that every new guide is reachable from the entrypoint. Review the example Make targets after changing =tests= to execute the suite and the optional dependency example to fail when an explicitly requested feature is unavailable. Source application test execution, real GUI/PTY/browser runs, and deployment remain outside this documentation task.
+
+The review executed the actual test-target sections extracted from all three modified Make examples in a temporary harness. Each =tests= alias ran a successful fixture binary, propagated a failing fixture's status, and rejected an empty =TEST_BINS=. This validates the modified runner semantics without claiming that every optional application template was instantiated and built.
+
+* Primary API references
+
+- [[https://docs.gtk.org/glib/main-loop.html][GLib main contexts and source lifetime]]
+- [[https://docs.gtk.org/gio/class.Task.html][GTask completion context and lifetime]]
+- [[https://docs.gtk.org/gmodule/method.Module.make_resident.html][GModule code residency]]
+- [[https://docs.gtk.org/gtk4/section-threading.html][GTK threading contract]]

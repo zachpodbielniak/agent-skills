@@ -2,7 +2,7 @@
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| **Project name** | Yes | — | e.g., `bacon`, `gst`, `my-project` |
+| **Project name** | Yes | — | e.g., `bacon`, `demo`, `my-project` |
 | **Library name** | No | `lib{project}-1.0` | Shared library name |
 | **API version** | No | `1.0` | Library API version |
 | **Build type** | No | both | `library`, `executable`, or `both` |

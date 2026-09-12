@@ -2,6 +2,8 @@
 
 Read the shared [C conventions](../conventions.md) first. Follow the steps relevant to the task; optional variants are loaded only when selected.
 
+For a new project read [architecture](../architecture.md) before choosing the layout. Add [CLI/TUI](../cli-tui.md), [daemon](../daemon-services.md), [GTK](../gtk-clients.md), or [web](../web-applications.md) only for requested surfaces. Select [configuration](../configuration.md), [plugins](../modules-and-plugins.md), and [backends](../backends.md) when those features are needed. The file templates below are starting points to adapt to these contracts, not a mandate to enable every subsystem.
+
 - [GObject Design Principles](guide-gobject-design-principles.md)
 - [Step 1: Gather Requirements](guide-step-1-gather-requirements.md)
 - [Step 2: Derive Naming Conventions](guide-step-2-derive-naming-conventions.md)
@@ -28,8 +30,7 @@ Read the shared [C conventions](../conventions.md) first. Follow the steps relev
 - [Related Skills](guide-related-skills.md)
 
 
-Generates a complete, buildable GLib/GObject C project skeleton following conventions
-proven across multiple production projects (yaml-glib, bacon, gst, libreclaw, podomation).
+Generates a complete GLib/GObject C project skeleton using the shared architecture and conventions.
 Supports three build modes — library-only, executable-only, or both — with optional
 module/plugin system, YAML+C configuration, container deployment, and GObject Introspection.
 The output is a ready-to-build project with a single initial GObject type, test scaffold,

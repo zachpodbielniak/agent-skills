@@ -32,12 +32,12 @@ Optionally, a third section showing how to implement the interface in a concrete
 
 ## Examples
 
-**Input:** "Create a GInterface called GstBellHandler in the GST namespace with a single `handle_bell` virtual method that takes no arguments and returns void"
+**Input:** "Create a GInterface called DemoBellHandler in the DEMO namespace with a single `handle_bell` virtual method that takes no arguments and returns void"
 
-**Output:** `gst-bell-handler.h` + `gst-bell-handler.c` with:
-- `G_DECLARE_INTERFACE(GstBellHandler, gst_bell_handler, GST, BELL_HANDLER, GObject)`
-- Vtable with `void (*handle_bell)(GstBellHandler *self)`
-- `gst_bell_handler_handle_bell()` public wrapper
+**Output:** `demo-bell-handler.h` + `demo-bell-handler.c` with:
+- `G_DECLARE_INTERFACE(DemoBellHandler, demo_bell_handler, DEMO, BELL_HANDLER, GObject)`
+- Vtable with `void (*handle_bell)(DemoBellHandler *self)`
+- `demo_bell_handler_handle_bell()` public wrapper
 - `G_DEFINE_INTERFACE` + empty `default_init`
 
 ## Constraints

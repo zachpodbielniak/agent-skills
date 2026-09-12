@@ -9,12 +9,12 @@ Read the shared [C conventions](../conventions.md) first. Follow the steps relev
 - [5. Module Makefile Template](guide-5-module-makefile-template.md)
 - [6. Conditional Feature Pattern](guide-6-conditional-feature-pattern.md)
 
-## Integration details from Clawtilla
+## Integration details
 
-Read [Clawtilla build evidence](../clawtilla-patterns.md) when changing static linking, generated headers, scanner flags, or test targets. Version headers depend on both the `.in` file and `config.mk`. Do not feed general compiler flags to g-ir-scanner. Include dependency GIR search paths in both scanner and compiler commands. Run clean and build steps sequentially; preserve debug/release and sanitizer flag tracking.
+Read [build verification](../verification.md) when changing static linking, generated headers, scanner flags, or test targets. Version headers depend on both the `.in` file and `config.mk`. Do not feed general compiler flags to g-ir-scanner. Include dependency GIR search paths in both scanner and compiler commands. Run clean and build steps sequentially; preserve debug/release and sanitizer flag tracking.
 
 
-Generates the exact three-file Makefile pattern used in bacon, libreclaw, and gst: `config.mk` (project configuration and compiler flags), `rules.mk` (generic compilation and installation rules), and `Makefile` (source lists and high-level targets). All output uses GNU Make and GCC with pkg-config integration.
+Generates the three-file Makefile pattern: `config.mk` (project configuration and compiler flags), `rules.mk` (generic compilation and installation rules), and `Makefile` (source lists and high-level targets). All output uses GNU Make and GCC with pkg-config integration.
 
 ## When to Use
 

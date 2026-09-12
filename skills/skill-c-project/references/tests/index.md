@@ -14,10 +14,10 @@ Read the shared [C conventions](../conventions.md) first. Follow the steps relev
 
 ## Isolation and coverage
 
-Use a private temporary root; set state, workspace, socket, and XDG paths before APIs cache defaults. Ordinary tests must not create real user state or silently depend on network, containers, libvirt, or a compositor. Test cleanup after successful runs and preserve useful failure evidence. Verify a nonempty intended set of test binaries actually ran. See [Clawtilla test evidence](../clawtilla-patterns.md) and [async context tests](../async-contexts.md) when applicable.
+Use a private temporary root; set state, workspace, socket, and XDG paths before APIs cache defaults. Ordinary tests must not create real user state or silently depend on network, containers, libvirt, or a compositor. Test cleanup after successful runs and preserve useful failure evidence. Verify a nonempty intended set of test binaries actually ran. See [behavioral verification](../verification.md) and [async context tests](../async-contexts.md) when applicable.
 
 
-Generates production-quality GLib test files (`test-*.c`) with fixtures, assertions, temporary file handling, and Makefile integration. Follows the exact patterns used in bacon, libreclaw, and gst projects. All output follows gnu89 C conventions.
+Generates production-quality GLib test files (`test-*.c`) with fixtures, assertions, temporary file handling, and Makefile integration. Exercises the selected public and lifecycle contracts. All output follows gnu89 C conventions.
 
 ## When to Use
 

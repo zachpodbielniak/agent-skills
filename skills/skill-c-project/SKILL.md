@@ -1,12 +1,14 @@
 ---
 name: skill-c-project
 description: >
-  Build or change GLib/GObject C projects: scaffold libraries/CLIs, types, boxed values, GInterfaces, properties/signals, GTest, GNU Make, GIR, plugins, and mcp-glib servers. Use for C project work.
+  Build or extend GLib/GObject C libraries, CLI/TUI, daemons, GTK and web apps: typed APIs, async, metadata, plugins, backends, GNU Make, GIR, GTest, and MCP. Use for C project work.
 ---
 
 # Skill: C Project
 
-Create and extend C libraries, command-line tools, daemons, and applications in the GLib ecosystem. One discovery entry covers project scaffolding and focused changes; task references carry the detailed patterns. Use the target repository's conventions and APIs, with Clawtilla as a concrete design reference rather than a mandatory dependency.
+## Description
+
+Create and extend C libraries, command-line and terminal interfaces, daemons, GTK clients, web applications, and modular graphical systems in the GLib ecosystem. Keep reusable operations in a core library, derive repeated surfaces from shared contracts/metadata, and isolate transport and presentation. This bundle abstracts working implementation patterns into self-contained principles and task references; no example repository is required.
 
 ## When to Use
 
@@ -16,6 +18,7 @@ Create and extend C libraries, command-line tools, daemons, and applications in 
 - Create or repair `config.mk`, `rules.mk`, `Makefile`, pkg-config metadata, generated headers, GIR/typelibs, or C plugin loading.
 - Build an MCP server or tool provider using **mcp-glib in C**.
 - Extend existing GLib/GObject C code, including asynchronous I/O and an embeddable library's main-context handling.
+- Build CLI/TUI session controllers, GTK pages, C HTTP/HTMX interfaces, metadata-driven records, daemon IPC/events, or interchangeable graphical backends.
 
 Generic non-C scaffolding and MCP implementations in other languages do not activate this skill. A request to port Python to crispy has its own `skill-port-to-crispy` workflow; use this skill for the resulting C type/build work when needed.
 
@@ -23,7 +26,7 @@ Generic non-C scaffolding and MCP implementations in other languages do not acti
 
 - A destination or existing C repository, its local instructions, and enough task context to choose a workflow.
 - For compilation: Fedora packages `gcc`, `make`, `pkgconf-pkg-config`, and `glib2-devel`; list additional packages from [dependencies](references/dependencies.md) before building.
-- The bundle is self-contained. `../clawtilla` is an optional local reference, not required for installation or invocation. The inspected patterns are summarized in [Clawtilla evidence](references/clawtilla-patterns.md).
+- The bundle is self-contained; load only the references needed for the selected work. Named dependencies are API choices to inspect, not assumed installed packages.
 
 ## Instructions
 
@@ -35,7 +38,7 @@ For an existing project, trace both the implementation and its callers. Add the 
 
 ### 2. Load shared rules and select the task references
 
-Read [C conventions](references/conventions.md). Then select the applicable rows; combine routes only when the task crosses their boundaries. Each index points to complete topic examples. Read the relevant steps and variants, not every file in an index.
+Read [C conventions](references/conventions.md). For a new application, new frontend, or architecture change also read [architecture](references/architecture.md). Then select applicable rows; combine routes only when the task crosses their boundaries. Topic guides give decision rules, integration steps, examples, and failure tests; the existing type/build indexes supply detailed C examples. Read relevant variants, not the entire bundle.
 
 | Requested work | Read | Expected scope |
 |----------------|------|----------------|
@@ -46,19 +49,31 @@ Read [C conventions](references/conventions.md). Then select the applicable rows
 | GNU Make, pkg-config, GIR, dependencies, linking | [Build systems](references/build/index.md) | Three-file build integration and generated outputs |
 | C MCP server, tool schemas/handlers, transports | [MCP servers](references/mcp/index.md) | mcp-glib server integrated with the owning library |
 | Main loop, GIO callbacks, libdex, cancellation, embedding | [Async and contexts](references/async-contexts.md) | Context ownership and teardown across async boundaries |
-| Config schema, plugins, thin clients, reusable library design | [Clawtilla patterns](references/clawtilla-patterns.md) | Apply the relevant design without copying fleet-specific policy |
+| Library/provider adapters, canonical sessions and models | [Libraries and adapters](references/libraries-and-adapters.md) | One typed operation/event model shared by consumers |
+| Commands, piping, streaming terminal UI, session reset | [CLI and TUI](references/cli-tui.md) | Thin terminal clients with reliable cancellation and cleanup |
+| Daemon startup/shutdown, IPC, embedded service | [Daemon services](references/daemon-services.md) | Responsive lifecycle and reusable protocol/client API |
+| Event replay, reconnect, durable logs and caches | [Events and persistence](references/events-and-persistence.md) | Explicit completeness, resync, and durable-write semantics |
+| GTK windows/pages, model binding, async refresh | [GTK clients](references/gtk-clients.md) | Private frontend structure and coherent presentation state |
+| C web/HTMX pages, HTTP API, daemon web client | [Web applications](references/web-applications.md) | Shared route pipeline and server-rendered views |
+| Entity fields, generated CRUD, queries, migrations | [Data models](references/data-models.md) | Semantic metadata and a common write boundary |
+| Feature switches, GModule loading, typed hooks | [Modules and plugins](references/modules-and-plugins.md) | Registry/dependency resolution, deterministic dispatch, code lifetime |
+| Window/view/rendering implementations, portable input | [Backends](references/backends.md) | Native code at the edge, common geometry/input contracts |
+| YAML/C config, schemas, generation, reload | [Configuration](references/configuration.md) | One source of truth and validated state transitions |
+| Choosing build/test coverage across these routes | [Verification](references/verification.md) | Real execution, consumer isolation, and relevant failure tests |
 
-The shared rules apply to every route. The detailed examples use several real project prefixes and optional features; adapt them to the target rather than combining every example into one output. Resolve resource links relative to their containing file. Never invent dependency API names: inspect installed or vendored headers and implementations before using them.
+The shared rules apply to every route. Detailed code examples use illustrative prefixes and optional features; adapt them to the target rather than combining every example into one output. Resolve links relative to their containing file. Never invent dependency API names: inspect installed or vendored headers and working callers before using them. An architectural procedure is not a claim that a framework exposes an API with that spelling.
 
 ### 3. Implement the complete integration
 
 Use GCC with `gnu89`, GLib ownership conventions, introspection-compatible public comments, the target error domain, and the selected type contract. Keep reusable behavior in the library; CLI, GTK, web, and embedded hosts call that same behavior. Register headers, source files, types, config schema entries, and tests wherever the current build requires them. Update org documentation with the code.
 
+For work crossing surfaces, trace one complete operation through each affected entrypoint to its shared owner. Keep typed data and validation consistent, preserve explicit context/lifetime across async boundaries, and update feature registries/metadata once. Enable optional subsystems only for an actual requirement; a full-stack pattern does not expand a one-file fix into a redesign.
+
 For new CLI entrypoints use `GOptionContext` and include help examples, version, and AGPLv3 license output. Print the Fedora build packages; missing dependencies do not authorize host mutation. On Immutablue prefer image-build dependencies and follow the user's explicit approval requirements for temporary host changes.
 
 ### 4. Verify the actual outcome
 
-Inspect what the project's targets do before running them. In Clawtilla, `make tests` compiles and `make test` executes; a successful build-only target is not a passed test suite. New projects must provide a real `tests` target and a documented runner. Run the checks appropriate to the change and require zero compiler/scanner warnings. Clean builds and clean tests must be ordered, never raced with `make -j clean all`.
+Read the relevant [verification](references/verification.md) matrix and inspect what the project's targets actually do. Some use `make tests` to compile and `make test` to execute; a successful build-only target is not a passed suite. New projects provide `make tests` that builds and runs the hermetic suite, optionally through a documented alias. Require zero compiler/scanner warnings. Clean and build steps must be ordered, never raced with `make -j clean all`.
 
 Exercise the behavior affected: ownership/lifecycle, signal delivery, missing interface vfuncs, malformed inputs, error propagation, or cancellation. Keep ordinary tests hermetic; real network/container/desktop tests require a separate opt-in target. Verify GIR and configuration/docs generation when public API or schema changes. Report which checks ran and any missing dependency or untested integration.
 
@@ -78,6 +93,10 @@ Exercise the behavior affected: ownership/lifecycle, signal delivery, missing in
 | “The new test links fail on yaml_mapping_*.” | Build: inspect pkg-config and the archive dependency graph; correct missing libraries/order, using a link group only for a real archive cycle. |
 | “Expose this library's tools over MCP.” | MCP: read the local mcp-glib API, add schemas and handlers that call the library, preserve transport/channel ownership, and test error replies. |
 | “A timer never fires when this daemon is embedded.” | Async: inspect which context owns the source and which loop runs; attach to the intended context and test dispatch on a private context. |
+| “Add a TUI next to the batch CLI.” | Library + CLI/TUI: share the operation controller/model, separate terminal state, test piping and reset with late completion. |
+| “Add GTK and web controls for background jobs.” | Architecture + daemon + GTK + web + events: one service/client API, independent frontend dependencies, responsive startup and explicit reconnect resync. |
+| “Add a multiline field to generated CRUD.” | Data models + web: preserve semantic kind/order through metadata, regenerate affected surfaces, test serialization and conflict behavior. |
+| “Add an optional overlay on two rendering backends.” | Modules + backends: typed hook and render ops, configuration/discovery integration, headless dispatch tests plus selected native smoke tests. |
 
 ## Constraints
 

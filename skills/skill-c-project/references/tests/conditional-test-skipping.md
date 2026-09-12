@@ -4,7 +4,7 @@
 static void
 test_compiler_new(void)
 {
-	GstConfigCompiler *compiler;
+	DemoConfigCompiler *compiler;
 	GError *error = NULL;
 
 	if (g_find_program_in_path("gcc") == NULL) {
@@ -12,7 +12,7 @@ test_compiler_new(void)
 		return;
 	}
 
-	compiler = gst_config_compiler_new(&error);
+	compiler = demo_config_compiler_new(&error);
 	g_assert_no_error(error);
 	g_assert_nonnull(compiler);
 

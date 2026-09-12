@@ -30,7 +30,7 @@ agent-skills/
 │   ├── README.md                     Skill format specification
 │   ├── skill-skill-writer/           Meta-skill: writes new skills
 │   ├── skill-agent-writer/           Skill: writes new agents
-│   ├── skill-c-project/              GLib/GObject C projects, types, tests, builds, MCP
+│   ├── skill-c-project/              C libraries, CLI/TUI, daemons, GTK/web, plugins, builds
 │   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C
 │   ├── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion

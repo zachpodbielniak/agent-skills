@@ -18,7 +18,7 @@ Build without warnings across every selected target. Fix unused parameters with 
 | Value/record needing copy or reference semantics in collections/signals/GIR | Boxed type with explicit copy/ref and free/unref contract |
 | Plain internal data with no type-system integration need | Plain struct; do not add GObject machinery without a reason |
 
-Clawtilla's `ClawtAgent` is final; its computer abstraction is derivable; trigger handlers implement a GInterface; trigger events are boxed. The scaffold's extensible App is one intentional option, not a requirement that every type be derivable. For stable ABI, reserve class slots as appropriate and preserve offsets when consuming them; never reorder existing vfuncs or assume seven slots is a universal requirement.
+A concrete job object can be final; an interchangeable execution backend derivable; trigger handlers implement a GInterface; trigger events are boxed. The scaffold's extensible App is one intentional option, not a requirement that every type be derivable. For stable ABI, reserve class slots as appropriate and preserve offsets when consuming them; never reorder existing vfuncs or assume seven slots is a universal requirement.
 
 ## Ownership and lifecycle
 
@@ -34,6 +34,6 @@ Use properties where introspection, configuration, binding, or notification is n
 
 ## Architecture and dependencies
 
-Keep core behavior in a reusable library. Separate optional GUI dependencies from the headless library/daemon. Use GLib/GObject/GIO; choose libsoup for HTTP, libdex for futures when it fits, GTK for GUI, and the user's libraries where appropriate: yaml-glib, mcp-glib, orm-glib, htmx-glib, graylib, ai-glib. Inspect current headers, ownership annotations, and working call sites; these libraries' names do not imply their APIs. Match a project's existing GIO async contract rather than rewriting it to introduce libdex.
+Keep core behavior in a reusable library. Separate optional GUI dependencies from the headless library/daemon. Use GLib/GObject/GIO; choose libsoup for HTTP, libdex for futures when it fits, GTK for GUI, and the user's libraries where appropriate: yaml-glib, mcp-glib, orm-glib, htmx-glib, graylib. Inspect current headers, ownership annotations, and working call sites; these libraries' names do not imply their APIs. Match a project's existing GIO async contract rather than rewriting it to introduce libdex.
 
 Use GNU Make's `config.mk`/`rules.mk`/`Makefile` pattern, Podman and `Containerfile`, and org-mode documentation. Read [dependencies](dependencies.md) before a build and [build integration](build/index.md) when changing targets. On immutable hosts, list packages and use the authorized image-build workflow; never execute a package installer merely because a scaffold mentions dependencies.

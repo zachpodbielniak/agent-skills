@@ -22,6 +22,14 @@ For libdex, inspect the installed/vendored future API and local usage before ada
 
 Use a private context and a bounded timeout. Verify that the intended callback fires when only that context is iterated, unrelated caller-context callbacks do not run on a worker, cancellation completes once, and shutdown disconnects sources/signals without later callbacks touching freed state. Test both success and early failure. Drain required shutdown completions before evaluating leaks; a stopped socket service may still have pending completion callbacks.
 
-## Local evidence
+## Source identity and reentrancy
 
-Clawtilla's `CLAUDE.md` sections “GLib and GObject” and “The Dependency Libraries” distinguish default-context timer helpers from thread-default GIO operations. `src/agent/clawt-agent.c` disconnects runtime signals during disposal. These observations motivate explicit context/lifetime handling; the target project's own API remains authoritative.
+For a source attached to a private context, retain its `GSource *`, destroy it with `g_source_destroy()`, and release the reference during teardown. `g_source_remove()` searches the global default context; a private-context ID can collide with an unrelated source there. Clear stored handles consistently when a callback removes itself. Keeping the owner alive in callback data can create a cycle that explicit stop must break.
+
+Avoid nested main-loop iteration inside a GUI refresh or protocol callback. Other callbacks on the same context can run while the original operation is incomplete. Prefer asynchronous state machines; when preserving an existing synchronous adapter, document reentrancy and guard/coalesce refreshes. A worker handles only thread-safe or copied state; apply results back on the owner after checking operation identity/generation.
+
+Test teardown after popping the private context, with a pending source and an unrelated source on the default context. Verify the unrelated source survives, the private callback cannot access freed data, and completions are drained on their documented context. See [daemon responsiveness](daemon-services.md) for prepare/execute/apply and [frontend refresh](gtk-clients.md) for stale results.
+
+## API references
+
+The [GLib main loop](https://docs.gtk.org/glib/main-loop.html) documents context/source association and callback lifetime. [GTask](https://docs.gtk.org/gio/class.Task.html) documents completion on the creation-time thread-default context. Check the target's supported GLib version and helpers when applying these contracts.
