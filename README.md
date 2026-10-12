@@ -36,6 +36,7 @@ agent-skills/
 │   ├── skill-dotfiles-script/        Create scripts following dotfiles conventions
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C
 │   ├── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
+│   ├── skill-steam-frame/            Build, launch and debug Linux software on the Steam Frame
 │   └── skill-bootstrap-libreclaw-agent/  Load a libreclaw persona + agent_memories
 └── agents/
     ├── README.md                     Agent format specification
