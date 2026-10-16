@@ -24,9 +24,13 @@ Turn authorized reverse-engineering findings into a reviewable behavioral specif
 
 ## Instructions
 
+### Orchestrated execution
+
+The user can ask an agent to orchestrate this workflow and delegate its stages to separate subagents. When doing so, read [orchestration](references/orchestration.md) before launching workers. This skill supplies the procedure, not an executable orchestrator or sandbox: use the host's available delegation and isolation mechanisms, verify their effective boundaries, and report unsupported controls. Separate subagents do not by themselves establish clean-room separation.
+
 ### 1. Classify the session before opening target material
 
-1. Identify the current role: investigator, specification reviewer, implementer, or release reviewer. Record target/version, requested outcome, participants, prior exposure, and known materials already in context. Do not inspect decompiled files merely to decide whether they are appropriate for an implementer.
+1. Identify the current role: orchestrator, investigator, specification reviewer, implementer, or release reviewer. Record target/version, requested outcome, participants, prior exposure, and known materials already in context. Do not inspect decompiled files merely to decide whether they are appropriate for an implementer.
 2. If the session has seen original source, decompilation, disassembly, internal architecture, or other excluded material, keep it on the investigation/review side. It must not author the claimed clean implementation. A request to forget, a summary, renamed variables, a new branch, and context compaction do not undo exposure.
 3. If only an approved specification is available, proceed as implementer without loading raw REA evidence. If a handoff or approval is missing, prepare the missing review work in the appropriate role; do not self-approve and implement in the same exposed context.
 4. If the user chooses direct translation or licensed reuse instead, state the changed method honestly. Do not attach a clean-room claim to it.
