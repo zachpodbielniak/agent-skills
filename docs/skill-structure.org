@@ -3,8 +3,8 @@
 #+authors: Zach
 #+categories: development skills
 #+created: 2026-09-10T00:00:00-04:00
-#+updated: 2026-09-10T00:00:00-04:00
-#+version: 1.1
+#+updated: 2026-10-27T00:00:00-04:00
+#+version: 1.2
 
 * Scope and source
 
@@ -12,7 +12,7 @@ The repository follows [[https://www.skillsdirectory.com/docs/skill-file-structu
 
 * Organization
 
-All 14 skills have uppercase =SKILL.md= entrypoints, YAML discovery metadata, and the local required sections. Descriptions stay below the recommended 200 characters; detailed routing remains in the body. Seven formerly oversized entrypoints now link to their existing procedures and examples in topic-specific references. Complete large output skeletons live in =templates/= so their source remains intact. References are loaded at the step or feature that needs them. The smaller Bash bundle and dotfiles routing are documented in [[file:bash-project-skill.org][the Bash skill research record]].
+All 17 skills have uppercase =SKILL.md= entrypoints, YAML discovery metadata, and the local required sections. Descriptions stay below the recommended 200 characters; detailed routing remains in the body. Seven formerly oversized entrypoints now link to their existing procedures and examples in topic-specific references. Complete large output skeletons live in =templates/= so their source remains intact. References are loaded at the step or feature that needs them. The smaller Bash bundle and dotfiles routing are documented in [[file:bash-project-skill.org][the Bash skill research record]].
 
 The course skill keeps its unchanged CSS and JavaScript in =assets/=, its assembly helper in =scripts/=, and its HTML/module brief templates in =templates/=. Its design and interaction reference indexes link to individual topics. The generated course still uses =styles.css=, =main.js=, =_base.html=, =_footer.html=, and =build.sh=; bundle reorganization does not change those output names. Run the assembly helper with Bash as documented; direct execution permissions are not required.
 
@@ -29,6 +29,14 @@ Every entrypoint is at most 500 lines and every reference at most 200. Five temp
 | skill-c-project | mcp/my-mcp-server.c.template | 221 | One complete server wrapper with lifecycle and handler integration |
 
 Splitting these into fragments would require assembly instructions and make adaptation more error-prone. Their code derives from the original fenced examples, with C-project consolidation corrections documented in [[file:c-project-skill.org][the C project skill migration]]. Static CSS and JavaScript assets are copied into output and have no upstream line recommendation; they are not executable agent helpers or documentation references.
+
+One script exceeds the recommended 300 lines deliberately:
+
+| Skill | Script | Lines | Reason |
+|-------+--------+-------+--------|
+| skill-asd-ste100 | ste-lint.sh | 359 | One linter whose markup cleaner, token walk and rule checks share sentence and paragraph state |
+
+The ASD-STE100 linter is tested by =make tests-asd-ste100=, which =make tests= runs.
 
 * Validation
 

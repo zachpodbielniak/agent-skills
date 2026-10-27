@@ -52,7 +52,7 @@ upgrade-skills upgrade-agents: ## Pull latest and reinstall skills or agents
 validate-skills: ## Validate metadata, bundle structure, links, and size guidance
 	bash scripts/validate-skills.sh
 
-tests: validate-skills tests-bash-project ## Run structure checks, ShellCheck, and isolated installation tests
+tests: validate-skills tests-bash-project tests-asd-ste100 ## Run structure checks, ShellCheck, and isolated installation tests
 	shellcheck scripts/install.sh scripts/validate-skills.sh tests/install.sh tests/skills-cli.sh tests/skill-structure.sh tests/c-project.sh tests/bash-project.sh
 	bash tests/skill-structure.sh
 	bash tests/install.sh
@@ -65,6 +65,11 @@ tests-c-project: ## Compile and exercise C reference contracts (requires GCC and
 tests-bash-project: ## Check Bash template syntax, lint, and actual input/error behavior
 	shellcheck tests/bash-project.sh
 	bash tests/bash-project.sh
+
+.PHONY: tests-asd-ste100
+tests-asd-ste100: ## Check the STE linter's findings, skipped markup, and usage errors
+	shellcheck tests/asd-ste100.sh
+	bash tests/asd-ste100.sh
 
 tests-skills-cli: ## Verify npx skills discovery and installation (requires npm/network)
 	shellcheck tests/skills-cli.sh

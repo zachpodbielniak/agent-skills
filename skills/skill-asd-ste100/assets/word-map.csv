@@ -1,0 +1,40 @@
+unapproved,approved
+# Starter list for ste-lint.sh: common unapproved words and approved STE alternatives.
+# The ASD-STE100 dictionary is authoritative. One term per row; no commas in fields.
+accomplish,DO
+allow,LET
+as well as,AND
+assist,HELP
+attempt,TRY
+be able to,CAN
+is able to,CAN
+are able to,CAN
+commence,START
+demonstrate,SHOW
+eliminate,REMOVE
+ensure,MAKE SURE
+facilitate,HELP
+in order to,TO
+in the event of,IF
+indicate,SHOW
+inform,TELL
+initiate,START
+inspect,EXAMINE
+maintain,KEEP
+modify,CHANGE
+numerous,MANY
+obtain,GET
+perform,DO
+please,(omit; write a direct command)
+prior to,BEFORE
+provide,GIVE / SUPPLY
+retrieve,GET
+rotate,TURN
+subsequently,THEN / AFTER
+terminate,STOP
+upon,ON / WHEN
+utilise,USE
+utilize,USE
+verify,MAKE SURE
+via,THROUGH
+whilst,WHILE

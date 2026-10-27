@@ -37,6 +37,7 @@ agent-skills/
 │   ├── skill-port-to-crispy/         Port Python scripts to crispy C
 │   ├── skill-para-code/              Run PARA CODE pipeline for knowledge ingestion
 │   ├── skill-steam-frame/            Build, launch and debug Linux software on the Steam Frame
+│   ├── skill-asd-ste100/             Write, convert and lint ASD-STE100 Simplified Technical English
 │   └── skill-bootstrap-libreclaw-agent/  Load a libreclaw persona + agent_memories
 └── agents/
     ├── README.md                     Agent format specification
