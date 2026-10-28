@@ -12,9 +12,9 @@ Read [license.md](license.md) when performing this step or using this feature; i
 
 Read [readme-md.md](readme-md.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
-#### `CLAUDE.md`
+#### `AGENTS.md`
 
-Read [claude-md.md](claude-md.md) when performing this step or using this feature; it contains the complete guidance and examples.
+Read [agents-md.md](agents-md.md) when performing this step or using this feature; it contains the complete guidance and examples.
 
 #### `.gitignore`
 

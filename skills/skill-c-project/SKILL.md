@@ -32,7 +32,7 @@ Generic non-C scaffolding and MCP implementations in other languages do not acti
 
 ### 1. Establish the change boundary
 
-Read the target's `AGENTS.md`/`CLAUDE.md`, build files, public headers, nearby implementations, tests, and relevant `docs/*.org`. Infer namespace, library/CLI split, ABI requirements, dependencies, and error conventions from those files. Ask only for information that changes the result and cannot be inferred. Work in the project's worktree convention.
+Read the target's `AGENTS.md` (or a legacy `CLAUDE.md`), build files, public headers, nearby implementations, tests, and relevant `docs/*.org`. Infer namespace, library/CLI split, ABI requirements, dependencies, and error conventions from those files. Ask only for information that changes the result and cannot be inferred. Work in the project's worktree convention.
 
 For an existing project, trace both the implementation and its callers. Add the requested capability to its existing architecture. For a new project, select library, executable, or both, and enable configuration, plugins, GUI, and containers only when needed. A request for one type or test does not initiate scaffolding or change build systems.
 
@@ -66,6 +66,8 @@ The shared rules apply to every route. Detailed code examples use illustrative p
 ### 3. Implement the complete integration
 
 Use GCC with `gnu89`, GLib ownership conventions, introspection-compatible public comments, the target error domain, and the selected type contract. Keep reusable behavior in the library; CLI, GTK, web, and embedded hosts call that same behavior. Register headers, source files, types, config schema entries, and tests wherever the current build requires them. Update org documentation with the code.
+
+Follow the target's versioning policy. New projects get the git-tag policy in [AGENTS.md](references/scaffold/agents-md.md): version in `config.mk`, the scaffold tagged `v0.0.1`, and every landing on master that changes the build bumps micro (major feature or compatibility break: minor; major only with user approval), annotated tag `v<MAJOR>.<MINOR>.<MICRO>` on the bumping commit, pushed with the tag.
 
 For work crossing surfaces, trace one complete operation through each affected entrypoint to its shared owner. Keep typed data and validation consistent, preserve explicit context/lifetime across async boundaries, and update feature registries/metadata once. Enable optional subsystems only for an actual requirement; a full-stack pattern does not expand a one-file fix into a redesign.
 

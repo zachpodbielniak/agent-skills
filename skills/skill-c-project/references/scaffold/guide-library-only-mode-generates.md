@@ -19,6 +19,6 @@
 ├── {project}-{api_version}.pc.in
 ├── LICENSE
 ├── README.md
-├── CLAUDE.md
+├── AGENTS.md
 └── .gitignore
 ```

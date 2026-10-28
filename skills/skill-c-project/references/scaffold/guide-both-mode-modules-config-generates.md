@@ -34,7 +34,7 @@
 ├── .gitmodules
 ├── LICENSE
 ├── README.md
-├── CLAUDE.md
+├── AGENTS.md
 └── .gitignore
 ```
 

@@ -25,7 +25,7 @@
 
 /* Version info */
 #ifndef {PREFIX}_VERSION
-#define {PREFIX}_VERSION "0.1.0"
+#define {PREFIX}_VERSION "0.0.1"
 #endif
 
 /* --- Command-line option variables --- */
