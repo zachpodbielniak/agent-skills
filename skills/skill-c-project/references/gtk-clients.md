@@ -12,7 +12,7 @@ Use stable entity IDs and observable list models for collections. Separate row i
 
 ## Async views
 
-GTK objects normally belong to the UI thread. Perform waiting work through async APIs or workers returning plain/owned results, then apply on the UI context. Do not access widgets from a worker merely because a pointer is reference-counted. See the [GTK threading contract](https://docs.gtk.org/gtk4/section-threading.html).
+GTK objects belong to the UI thread, and the UI thread never does I/O or heavy compute. Run loads, saves, queries, parses, and thumbnailing on workers that return plain/owned results, then apply on the UI context. See [main-loop offload](main-loop-offload.md). Do not access widgets from a worker merely because a pointer is reference-counted. See the [GTK threading contract](https://docs.gtk.org/gtk4/section-threading.html).
 
 Each request captures the selected entity ID and view generation. Completion checks that both still match before applying. Retain only the state required to finish; use explicit disconnect/cancellation or a checked weak reference for a closing view. Never capture a raw widget pointer in a callback that outlives it.
 
@@ -22,7 +22,7 @@ Avoid synchronous wrappers that iterate the UI context while building a list: ne
 
 Distinguish connecting, connected, stale/resynchronizing, failed, and version/capability mismatch. Do not display a previous server's data as live after switching connections. Share event-gap handling with other clients through the reusable client API.
 
-For streaming text, follow only while the user is at the live edge. Keep selection, expanded sections, drafts, and scroll state across unrelated refreshes. Use bounded updates and coalesced invalidations; heavy rendering belongs outside event handlers that must remain short.
+For streaming text, follow only while the user is at the live edge. Keep selection, expanded sections, drafts, and scroll state across unrelated refreshes. Use bounded updates and coalesced invalidations; heavy layout or text preparation runs on a worker; event handlers only apply prepared results.
 
 Use native GTK controls, semantic actions, accessible labels, keyboard navigation, and meaningful empty/error/busy states. Apply common UI behavior through helpers instead of cloning whole dialogs. Share validation with the core while preserving field-specific error presentation.
 

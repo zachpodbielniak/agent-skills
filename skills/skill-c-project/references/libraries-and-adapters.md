@@ -22,7 +22,7 @@ If a provider changes, preserve canonical history and project it through the new
 
 ## Async and subprocess contract
 
-Expose `_async`/`_finish` pairs for operations that can wait, with `GCancellable` and an explicit completion context. A synchronous wrapper is appropriate for batch CLI callers only if its blocking/reentrancy behavior is documented. Read [async contexts](async-contexts.md) before implementing either.
+Expose `_async`/`_finish` pairs for operations that can wait, with `GCancellable` and an explicit completion context. A synchronous function is for batch CLI callers and worker threads only, and its documentation says it blocks. The `_async` variant runs the blocking body on a worker thread, never on the caller's loop. Read [main-loop offload](main-loop-offload.md) and [async contexts](async-contexts.md) before implementing either.
 
 For subprocess-backed adapters:
 

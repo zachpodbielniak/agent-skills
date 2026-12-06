@@ -137,4 +137,180 @@ gcc -std=gnu89 -Wall -Wextra -Werror -Wformat=2 -Wshadow \
 	-DBACON_COMPILATION -DLC_COMPILATION "${compile_flags[@]}" \
 	"$scratch"/*.c "${link_flags[@]}" -o "$scratch/test-contracts"
 "$scratch/test-contracts"
+
+# The main-loop offload example must keep the loop responsive while its I/O stalls.
+mkdir "$scratch/offload"
+extract "$reference/main-loop-offload.md" 1 > "$scratch/offload/dock-read-file.c"
+cat > "$scratch/offload/test-offload.c" <<'C'
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#include <gio/gio.h>
+#include <glib/gstdio.h>
+#include <fcntl.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+void dock_read_file_async(const gchar *path, GCancellable *cancellable,
+	GAsyncReadyCallback callback, gpointer user_data);
+gchar *dock_read_file_finish(GAsyncResult *result, GError **error);
+
+#define HEARTBEATS_BEFORE_RELEASE (10)
+
+typedef struct {
+	GMainLoop *loop;
+	GThread *loop_thread;
+	GThread *writer;
+	GMutex lock;
+	GCond cond;
+	gboolean release;
+	gchar *fifo;
+	guint ticks;
+	guint ticks_at_completion;
+	gboolean completed;
+	gboolean timed_out;
+	gchar *contents;
+} OffloadFixture;
+
+static gpointer
+release_fifo(gpointer data)
+{
+	OffloadFixture *fixture;
+	gint64 end;
+	gint fd;
+
+	/*
+	 * Wait for the heartbeat to ask for release. The 2 s fallback keeps a
+	 * regression (I/O on the loop thread, so no heartbeat) a failure, not a hang.
+	 */
+	fixture = (OffloadFixture *)data;
+	end = g_get_monotonic_time() + 2 * G_TIME_SPAN_SECOND;
+	g_mutex_lock(&fixture->lock);
+	while (!fixture->release)
+		if (!g_cond_wait_until(&fixture->cond, &fixture->lock, end))
+			break;
+	g_mutex_unlock(&fixture->lock);
+	fd = open(fixture->fifo, O_WRONLY);
+	g_assert_cmpint(fd, >=, 0);
+	g_assert_cmpint(write(fd, "ready", 5), ==, 5);
+	close(fd);
+	return NULL;
+}
+
+static gboolean
+on_heartbeat(gpointer data)
+{
+	OffloadFixture *fixture;
+
+	/* Ticks prove the loop dispatches while the worker blocks on the FIFO. */
+	fixture = (OffloadFixture *)data;
+	fixture->ticks++;
+	if (fixture->ticks == HEARTBEATS_BEFORE_RELEASE) {
+		g_mutex_lock(&fixture->lock);
+		fixture->release = TRUE;
+		g_cond_signal(&fixture->cond);
+		g_mutex_unlock(&fixture->lock);
+	}
+	return fixture->completed ? G_SOURCE_REMOVE : G_SOURCE_CONTINUE;
+}
+
+static gboolean
+on_deadline(gpointer data)
+{
+	OffloadFixture *fixture;
+
+	/* Bound the test instead of hanging on a regression. */
+	fixture = (OffloadFixture *)data;
+	fixture->timed_out = TRUE;
+	g_main_loop_quit(fixture->loop);
+	return G_SOURCE_REMOVE;
+}
+
+static void
+on_read(GObject *source, GAsyncResult *result, gpointer data)
+{
+	OffloadFixture *fixture;
+	g_autoptr(GError) error = NULL;
+
+	/* Completion must arrive on the loop thread with the worker's result. */
+	(void)source;
+	fixture = (OffloadFixture *)data;
+	g_assert_true(g_thread_self() == fixture->loop_thread);
+	fixture->contents = dock_read_file_finish(result, &error);
+	g_assert_no_error(error);
+	fixture->completed = TRUE;
+	fixture->ticks_at_completion = fixture->ticks;
+	g_main_loop_quit(fixture->loop);
+}
+
+static void
+attach(GMainContext *context, GSource *source, GSourceFunc func, gpointer data)
+{
+	/* Private-context sources are attached explicitly, never via g_timeout_add. */
+	g_source_set_callback(source, func, data, NULL);
+	g_source_attach(source, context);
+}
+
+static void
+test_loop_stays_responsive(void)
+{
+	OffloadFixture fixture;
+	g_autoptr(GMainContext) context = NULL;
+	g_autoptr(GSource) heartbeat = NULL;
+	g_autoptr(GSource) deadline = NULL;
+	g_autofree gchar *dir = NULL;
+
+	memset(&fixture, 0, sizeof(fixture));
+	dir = g_dir_make_tmp("offload-XXXXXX", NULL);
+	g_assert_nonnull(dir);
+	fixture.fifo = g_build_filename(dir, "stall", NULL);
+	g_assert_cmpint(mkfifo(fixture.fifo, 0600), ==, 0);
+	fixture.loop_thread = g_thread_self();
+
+	/* GTask captures the thread-default context, so completion lands here. */
+	context = g_main_context_new();
+	g_main_context_push_thread_default(context);
+	fixture.loop = g_main_loop_new(context, FALSE);
+	heartbeat = g_timeout_source_new(5);
+	deadline = g_timeout_source_new_seconds(10);
+	attach(context, heartbeat, on_heartbeat, &fixture);
+	attach(context, deadline, on_deadline, &fixture);
+
+	g_mutex_init(&fixture.lock);
+	g_cond_init(&fixture.cond);
+	fixture.writer = g_thread_new("fifo-writer", release_fifo, &fixture);
+	dock_read_file_async(fixture.fifo, NULL, on_read, &fixture);
+	g_main_loop_run(fixture.loop);
+
+	g_source_destroy(heartbeat);
+	g_source_destroy(deadline);
+	g_main_context_pop_thread_default(context);
+	g_thread_join(fixture.writer);
+	g_mutex_clear(&fixture.lock);
+	g_cond_clear(&fixture.cond);
+
+	g_assert_false(fixture.timed_out);
+	g_assert_true(fixture.completed);
+	g_assert_cmpuint(fixture.ticks_at_completion, >=, HEARTBEATS_BEFORE_RELEASE);
+	g_assert_cmpstr(fixture.contents, ==, "ready");
+
+	g_unlink(fixture.fifo);
+	g_rmdir(dir);
+	g_free(fixture.fifo);
+	g_free(fixture.contents);
+	g_main_loop_unref(fixture.loop);
+}
+
+int
+main(int argc, char **argv)
+{
+	/* One responsiveness contract: blocked I/O never stalls the loop thread. */
+	g_test_init(&argc, &argv, NULL);
+	g_test_add_func("/c-project/main-loop-offload", test_loop_stays_responsive);
+	return g_test_run();
+}
+C
+gcc -std=gnu89 -Wall -Wextra -Werror -Wformat=2 -Wshadow \
+	"${compile_flags[@]}" \
+	"$scratch"/offload/*.c "${link_flags[@]}" -o "$scratch/test-offload"
+"$scratch/test-offload"
 printf 'C project reference contracts passed.\n'

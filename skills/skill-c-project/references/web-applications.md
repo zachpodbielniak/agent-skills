@@ -30,7 +30,7 @@ For regular entities, derive routes, field validation, forms, lists, serializati
 
 Split shared page shell, navigation, rendering primitives, styles/resources, and feature pages into focused units. If generating HTML in C, put escaping behind shared helpers and treat trusted literals separately from user text. Validate URL schemes and encode attribute/URL contexts correctly; HTML text escaping alone is not enough for arbitrary script or CSS contexts. Keep large assets as managed resources when the project supports it.
 
-Use server-rendered full pages for entry/navigation and HTMX fragments for targeted updates. Define stable swap targets, error targets, and post-write refresh behavior. Preserve active input and scroll state. Avoid blocking connection probes or broad database scans in every page render; use explicit actions, async updates, or bounded caches with invalidation.
+Use server-rendered full pages for entry/navigation and HTMX fragments for targeted updates. Define stable swap targets, error targets, and post-write refresh behavior. Preserve active input and scroll state. A route handler runs on the server's loop thread, so it never does database queries, file reads, upstream HTTP, or heavy rendering itself: pause the message with `soup_server_message_pause()`, run the work on a worker, then set the response and `soup_server_message_unpause()` on the loop. See [main-loop offload](main-loop-offload.md). Avoid broad scans in every page render; use explicit actions or bounded caches with invalidation.
 
 Use minimal client behavior where the browser needs it, with business rules on the server. Browser runtime glue does not justify duplicating validation or introducing another application stack.
 

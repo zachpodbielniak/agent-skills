@@ -26,6 +26,10 @@ Document transfers, nullability, collection element types, array lengths, callba
 
 Break object references and disconnect signals/sources in idempotent `dispose`; free remaining storage in `finalize`; chain to the parent implementations. Async work owns every object/buffer accessed after return, including cancellation and failure paths. Do not move resource release earlier than its last callback use. Read [async contexts](async-contexts.md) for loop ownership and teardown.
 
+## The main loop never blocks
+
+The main-loop thread dispatches callbacks and applies results. It never does I/O (file, network, IPC, subprocess, database), never waits (`g_usleep`, `_sync` calls, nested loop iteration), and never does compute-intensive work. That work runs on a worker thread with copied inputs; the completion applies the result on the loop. This applies to every callback the loop runs, including signal handlers, idles, timeouts, MCP tool handlers, HTTP routes, D-Bus methods, GTK actions, and libdex fibers on the main scheduler. Read [main-loop offload](main-loop-offload.md) before you write or change any of them.
+
 ## Public APIs and type registration
 
 Expose public headers through the umbrella header with `_INSIDE`/`_COMPILATION` guards and `G_BEGIN_DECLS`/`G_END_DECLS`. Define the compilation macro once via the build, or protect a source-local definition with `#ifndef`; duplicate `-D` and source definitions can warn. Forward declarations, enums, boxed registrations, error domains, source lists, and GIR input lists must stay in sync with exported APIs.

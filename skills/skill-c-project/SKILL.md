@@ -38,7 +38,7 @@ For an existing project, trace both the implementation and its callers. Add the 
 
 ### 2. Load shared rules and select the task references
 
-Read [C conventions](references/conventions.md). For a new application, new frontend, or architecture change also read [architecture](references/architecture.md). Then select applicable rows; combine routes only when the task crosses their boundaries. Topic guides give decision rules, integration steps, examples, and failure tests; the existing type/build indexes supply detailed C examples. Read relevant variants, not the entire bundle.
+Read [C conventions](references/conventions.md). If the code runs or is embedded in an event loop (GMainLoop, GApplication, GTK, daemon, MCP or HTTP server, TUI, libdex), also read [main-loop offload](references/main-loop-offload.md): it is mandatory, not optional. For a new application, new frontend, or architecture change also read [architecture](references/architecture.md). Then select applicable rows; combine routes only when the task crosses their boundaries. Topic guides give decision rules, integration steps, examples, and failure tests; the existing type/build indexes supply detailed C examples. Read relevant variants, not the entire bundle.
 
 | Requested work | Read | Expected scope |
 |----------------|------|----------------|
@@ -48,6 +48,7 @@ Read [C conventions](references/conventions.md). For a new application, new fron
 | GTest, fixture, signal/property/boxed/interface regression | [Tests](references/tests/index.md) | Hermetic test and actual build/run targets |
 | GNU Make, pkg-config, GIR, dependencies, linking | [Build systems](references/build/index.md) | Three-file build integration and generated outputs |
 | C MCP server, tool schemas/handlers, transports | [MCP servers](references/mcp/index.md) | mcp-glib server integrated with the owning library |
+| Any code dispatched by a main loop: handlers, callbacks, I/O, heavy compute | [Main-loop offload](references/main-loop-offload.md) | I/O and compute on workers; the loop only dispatches and applies |
 | Main loop, GIO callbacks, libdex, cancellation, embedding | [Async and contexts](references/async-contexts.md) | Context ownership and teardown across async boundaries |
 | Library/provider adapters, canonical sessions and models | [Libraries and adapters](references/libraries-and-adapters.md) | One typed operation/event model shared by consumers |
 | Commands, piping, streaming terminal UI, session reset | [CLI and TUI](references/cli-tui.md) | Thin terminal clients with reliable cancellation and cleanup |
@@ -69,6 +70,8 @@ Use GCC with `gnu89`, GLib ownership conventions, introspection-compatible publi
 
 Follow the target's versioning policy. New projects get the git-tag policy in [AGENTS.md](references/scaffold/agents-md.md): version in `config.mk`, the scaffold tagged `v0.0.1`, and every landing on master that changes the build bumps micro (major feature or compatibility break: minor; major only with user approval), annotated tag `v<MAJOR>.<MINOR>.<MICRO>` on the bumping commit, pushed with the tag.
 
+**Never block the main loop.** The main-loop thread only dispatches callbacks and applies finished results. File, network, IPC, subprocess, and database I/O, waiting, and compute-intensive work (large parses, hashing, compression, big sorts) run on a worker thread: `GTask` + `g_task_run_in_thread()`, a libdex thread-pool scheduler, a bounded `GThreadPool`, or a dedicated I/O thread with its own context. This includes "fast" local file reads, config loads in signal handlers, MCP tool handlers, HTTP routes, and libdex fibers on the main scheduler. Moving a blocking call into an idle or timeout does not fix it. Follow [main-loop offload](references/main-loop-offload.md) and add its responsiveness test.
+
 For work crossing surfaces, trace one complete operation through each affected entrypoint to its shared owner. Keep typed data and validation consistent, preserve explicit context/lifetime across async boundaries, and update feature registries/metadata once. Enable optional subsystems only for an actual requirement; a full-stack pattern does not expand a one-file fix into a redesign.
 
 For new CLI entrypoints use `GOptionContext` and include help examples, version, and AGPLv3 license output. Print the Fedora build packages; missing dependencies do not authorize host mutation. On Immutablue prefer image-build dependencies and follow the user's explicit approval requirements for temporary host changes.
@@ -77,7 +80,7 @@ For new CLI entrypoints use `GOptionContext` and include help examples, version,
 
 Read the relevant [verification](references/verification.md) matrix and inspect what the project's targets actually do. Some use `make tests` to compile and `make test` to execute; a successful build-only target is not a passed suite. New projects provide `make tests` that builds and runs the hermetic suite, optionally through a documented alias. Require zero compiler/scanner warnings. Clean and build steps must be ordered, never raced with `make -j clean all`.
 
-Exercise the behavior affected: ownership/lifecycle, signal delivery, missing interface vfuncs, malformed inputs, error propagation, or cancellation. Keep ordinary tests hermetic; real network/container/desktop tests require a separate opt-in target. Verify GIR and configuration/docs generation when public API or schema changes. Report which checks ran and any missing dependency or untested integration.
+For loop-dispatched I/O, run the heartbeat responsiveness test from [main-loop offload](references/main-loop-offload.md) with the dependency stalled; an eventual-result test does not prove the loop stayed free. Exercise the behavior affected: ownership/lifecycle, signal delivery, missing interface vfuncs, malformed inputs, error propagation, or cancellation. Keep ordinary tests hermetic; real network/container/desktop tests require a separate opt-in target. Verify GIR and configuration/docs generation when public API or schema changes. Report which checks ran and any missing dependency or untested integration.
 
 ## Output Format
 
@@ -94,6 +97,7 @@ Exercise the behavior affected: ownership/lifecycle, signal delivery, missing in
 | “Add a GInterface for two trigger backends.” | Interfaces + tests: one documented contract, wrappers handling absent methods, two implementations and dispatch/error tests. |
 | “The new test links fail on yaml_mapping_*.” | Build: inspect pkg-config and the archive dependency graph; correct missing libraries/order, using a link group only for a real archive cycle. |
 | “Expose this library's tools over MCP.” | MCP: read the local mcp-glib API, add schemas and handlers that call the library, preserve transport/channel ownership, and test error replies. |
+| “The UI freezes while the daemon loads its job list.” | Main-loop offload: move the load and parse into a `GTask` worker with copied inputs, apply the result on the loop after a generation check, add a stalled-FIFO heartbeat test. |
 | “A timer never fires when this daemon is embedded.” | Async: inspect which context owns the source and which loop runs; attach to the intended context and test dispatch on a private context. |
 | “Add a TUI next to the batch CLI.” | Library + CLI/TUI: share the operation controller/model, separate terminal state, test piping and reset with late completion. |
 | “Add GTK and web controls for background jobs.” | Architecture + daemon + GTK + web + events: one service/client API, independent frontend dependencies, responsive startup and explicit reconnect resync. |
@@ -103,6 +107,7 @@ Exercise the behavior affected: ownership/lifecycle, signal delivery, missing in
 ## Constraints
 
 - Preserve existing behavior, public ABI, and user authorization; consolidation does not authorize new external actions or unrelated redesign.
+- Never put I/O, waiting, or compute-intensive work on the main-loop thread, whatever its expected size or speed. Use a worker thread and apply the result on the loop.
 - Do not suppress warnings, install host packages, or replace the target's documented library APIs to make an example fit.
 - Keep properties, signals, vfuncs, and optional subsystems tied to an actual use case.
 - Do not claim every possible invocation will auto-select this skill. Its metadata and examples expose the intended routes; verify discovery in the user's installed tool and support explicit `skill-c-project` invocation.

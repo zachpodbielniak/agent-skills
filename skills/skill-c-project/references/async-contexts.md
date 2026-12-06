@@ -14,9 +14,9 @@ GTask and many GIO async operations capture the thread-default context when star
 
 GTask's source object must be a GObject or `NULL`; put boxed/plain state in task data with a suitable destroy notify. Every completion path must return its result/error exactly once and retain referenced buffers and objects until completion. Use per-request state instead of storing request-local data on a shared SoupSession.
 
-Choose nonblocking GIO/libdex operations for a loop serving clients. If a blocking dependency must run on a worker, give any nested event loop its own context. Never iterate the caller's GUI/global context from that worker. Retain and cancel operations deliberately; join worker threads before freeing the resources they access.
+I/O and compute-intensive work never run on the loop thread. Run them on a worker (`g_task_run_in_thread()`, a libdex thread-pool scheduler, a bounded `GThreadPool`, or a dedicated I/O thread with its own context) and apply the result on the owning context. [Main-loop offload](main-loop-offload.md) has the rule, the mechanisms, a complete example, and the required responsiveness test. If a blocking dependency on a worker needs an event loop, give that loop its own context. Never iterate the caller's GUI/global context from that worker. Retain and cancel operations deliberately; join worker threads before freeing the resources they access.
 
-For libdex, inspect the installed/vendored future API and local usage before adapting an example. Preserve cancellation and completion semantics at boundaries between libdex and GIO; an `_async` suffix alone does not establish either ownership or scheduling behavior.
+A libdex fiber spawned on `dex_scheduler_get_default()` runs on the main thread. Blocking work inside it blocks the loop; spawn such fibers on `dex_thread_pool_scheduler_get_default()`. For libdex, inspect the installed/vendored future API and local usage before adapting an example. Preserve cancellation and completion semantics at boundaries between libdex and GIO; an `_async` suffix alone does not establish either ownership or scheduling behavior.
 
 ## Test the context contract
 

@@ -21,6 +21,7 @@ Keep scanner arguments separate from compiler flags. Supply the intended public 
 | Type/interface/boxed value | Ownership, property/signal behavior, absent vfunc, independent lifetime |
 | Provider/parser | Fragmented/malformed input, canonical result, error and cancellation completion |
 | CLI/TUI | Piping/exit status plus PTY interaction where changed |
+| Any loop-dispatched I/O or compute | Heartbeat keeps firing while the dependency is stalled; completion on the loop thread (see [main-loop offload](main-loop-offload.md)) |
 | Daemon | Heartbeat/status during slow work, teardown, private-context dispatch |
 | Events/reconnect | Replay gap, duplicates, snapshot race, new stream identity |
 | Web/model | Same validation across entrypoints, access checks, field metadata round-trip, conflict |

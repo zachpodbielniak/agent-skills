@@ -109,6 +109,7 @@ Skills this agent uses (repository-root-relative paths):
 - [ ] Shared state protected by `GMutex` or `g_atomic_*`
 - [ ] Signal emissions happen on the correct GMainContext
 - [ ] No global mutable state without synchronization
+- [ ] No I/O, waiting, or compute-intensive work on the main-loop thread: every loop-dispatched callback (signal, idle, timeout, MCP tool, HTTP route, D-Bus method, GTK action, main-scheduler libdex fiber) hands that work to a worker and only applies results (see `skill-c-project` `references/main-loop-offload.md`). Treat a violation as a high-severity bug and fix it
 
 ### Output Format
 

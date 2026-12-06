@@ -15,7 +15,7 @@ Keep single-writer ownership explicit when a daemon owns storage. Protect a loca
 Split a blocking lifecycle operation into:
 
 1. **Prepare on the owning context:** validate current state, reserve an operation ID, copy immutable worker inputs, and retain resources.
-2. **Execute off the serving context:** use nonblocking I/O, or a bounded worker for a blocking dependency. No unprotected access to daemon registries or UI objects.
+2. **Execute on a worker thread:** all I/O and heavy compute run on a bounded worker, never on the serving context's thread. No access to daemon registries or UI objects; the worker uses only its copied inputs. See [main-loop offload](main-loop-offload.md).
 3. **Apply on the owning context:** look up the entity by stable ID again, verify generation/state and cancellation, publish result/error, and release reservations.
 
 The entity may have been deleted while step 2 ran. A retained pointer guarantees memory lifetime, not permission to apply a now-obsolete result. Similarly, moving a blocking call into an idle only delays the freeze; it does not make the call asynchronous.
