@@ -1,7 +1,7 @@
 ---
 name: skill-c-project
 description: >
-  Build or extend GLib/GObject C libraries, CLI/TUI, daemons, GTK and web apps: typed APIs, async, metadata, plugins, backends, GNU Make, GIR, GTest, and MCP. Use for C project work.
+  Write, edit, or review any C/GLib code: libraries, CLIs, daemons, GTK, web, MCP, GObject types, GMainLoop callbacks, async I/O, worker threads, Make, GTest. Use for any .c/.h change.
 ---
 
 # Skill: C Project
@@ -12,6 +12,8 @@ Create and extend C libraries, command-line and terminal interfaces, daemons, GT
 
 ## When to Use
 
+- Write, edit, fix, or review any `.c`/`.h` file in a GLib/GObject codebase, however small the change.
+- Write or change anything a main loop dispatches: `GMainLoop`/`GApplication` callbacks, signal handlers, idles, timeouts, GIO async, libdex fibers, worker threads, or code that blocks or does I/O.
 - Create, scaffold, initialize, or bootstrap a **C** project, GLib library, CLI, daemon, or GObject application.
 - Add or change a GObject class, final/derivable type, boxed value, GInterface/vtable, property, signal, or lifecycle method.
 - Add GTest fixtures, ownership/lifecycle tests, or GNU Make test integration.
@@ -32,7 +34,7 @@ Generic non-C scaffolding and MCP implementations in other languages do not acti
 
 ### 1. Establish the change boundary
 
-Read the target's `AGENTS.md` (or a legacy `CLAUDE.md`), build files, public headers, nearby implementations, tests, and relevant `docs/*.org`. Infer namespace, library/CLI split, ABI requirements, dependencies, and error conventions from those files. Ask only for information that changes the result and cannot be inferred. Work in the project's worktree convention.
+Read the target's `AGENTS.md` (or, only when no `AGENTS.md` exists, a legacy `CLAUDE.md`), build files, public headers, nearby implementations, tests, and relevant `docs/*.org`. Infer namespace, library/CLI split, ABI requirements, dependencies, and error conventions from those files. Ask only for information that changes the result and cannot be inferred. Work in the project's worktree convention.
 
 For an existing project, trace both the implementation and its callers. Add the requested capability to its existing architecture. For a new project, select library, executable, or both, and enable configuration, plugins, GUI, and containers only when needed. A request for one type or test does not initiate scaffolding or change build systems.
 
@@ -68,6 +70,8 @@ The shared rules apply to every route. Detailed code examples use illustrative p
 
 Use GCC with `gnu89`, GLib ownership conventions, introspection-compatible public comments, the target error domain, and the selected type contract. Keep reusable behavior in the library; CLI, GTK, web, and embedded hosts call that same behavior. Register headers, source files, types, config schema entries, and tests wherever the current build requires them. Update org documentation with the code.
 
+**Project agent instructions live in `AGENTS.md`.** A new repository gets `AGENTS.md`, never a `CLAUDE.md` with content; at most a one-line `CLAUDE.md` shim containing `@AGENTS.md` for tools that read only that name. Every `AGENTS.md` you generate carries the Event Loop section from [AGENTS.md](references/scaffold/agents-md.md). When you work on an existing project that runs or embeds a main loop and its agent instructions lack that rule, add the section in the same change: to `AGENTS.md` if it exists, otherwise to the legacy `CLAUDE.md` (do not migrate a legacy file unless asked).
+
 Follow the target's versioning policy. New projects get the git-tag policy in [AGENTS.md](references/scaffold/agents-md.md): version in `config.mk`, the scaffold tagged `v0.0.1`, and every landing on master that changes the build bumps micro (major feature or compatibility break: minor; major only with user approval), annotated tag `v<MAJOR>.<MINOR>.<MICRO>` on the bumping commit, pushed with the tag.
 
 **Never block the main loop.** The main-loop thread only dispatches callbacks and applies finished results. File, network, IPC, subprocess, and database I/O, waiting, and compute-intensive work (large parses, hashing, compression, big sorts) run on a worker thread: `GTask` + `g_task_run_in_thread()`, a libdex thread-pool scheduler, a bounded `GThreadPool`, or a dedicated I/O thread with its own context. This includes "fast" local file reads, config loads in signal handlers, MCP tool handlers, HTTP routes, and libdex fibers on the main scheduler. Moving a blocking call into an idle or timeout does not fix it. Follow [main-loop offload](references/main-loop-offload.md) and add its responsiveness test.
@@ -86,6 +90,7 @@ For loop-dispatched I/O, run the heartbeat responsiveness test from [main-loop o
 
 - The requested C headers/sources, build integration, tests, and `docs/*.org` in the target repository, with no unused optional skeletons.
 - A short report of behavior changed, required Fedora packages, checks performed, and any remaining limitation.
+- `AGENTS.md` (not `CLAUDE.md`) for new projects, with the Event Loop section; for existing loop-driven projects missing it, that section added to their agent instructions.
 - For new projects, one coherent library/executable layout with real targets and resolved project identifiers; templates are inputs, not finished artifacts.
 
 ## Examples

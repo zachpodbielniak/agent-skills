@@ -59,7 +59,7 @@ GIO `_async` calls started on the main context (`g_file_read_async`, `g_input_st
 
 ## Example: read a file without blocking the loop
 
-The completion runs on the caller's thread-default context. The blocking `g_file_get_contents()` runs on a GIO worker thread. The same shape applies to a subprocess, database query, or a large parse: put the synchronous call in the worker body.
+The completion runs on the caller's thread-default context. The blocking `g_file_get_contents()` runs on a GIO worker thread. The same shape applies to a subprocess, database query, or a large parse: put the synchronous call in the worker body. Declare the two public functions in the library header.
 
 ```c
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
@@ -74,20 +74,6 @@ The completion runs on the caller's thread-default context. The blocking `g_file
 typedef struct {
 	gchar *path;
 } DockReadJob;
-
-void
-dock_read_file_async(
-	const gchar         *path,
-	GCancellable        *cancellable,
-	GAsyncReadyCallback  callback,
-	gpointer             user_data
-);
-
-gchar *
-dock_read_file_finish(
-	GAsyncResult  *result,
-	GError       **error
-);
 
 /* Release the copied inputs when the GTask is finalized. */
 static void

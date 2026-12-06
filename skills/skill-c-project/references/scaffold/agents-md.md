@@ -1,6 +1,8 @@
 #### `AGENTS.md`
 
-Generate project-level AI agent instructions as `AGENTS.md`, never `CLAUDE.md`. Tools that need a `CLAUDE.md` can use a one-line shim that includes `AGENTS.md`; the content lives only in `AGENTS.md`. Always include the Workflow and Versioning sections below unchanged apart from `{project}` names and the roadmap reference; they are the release policy for every project this skill scaffolds.
+Generate project-level AI agent instructions as `AGENTS.md`, never `CLAUDE.md`. `AGENTS.md` is the single source of truth. A tool that reads only `CLAUDE.md` gets a one-line shim whose whole content is `@AGENTS.md`; never put instructions in the shim or duplicate them between the two files. Always include the Event Loop, Workflow, and Versioning sections below unchanged apart from `{project}` names and the roadmap reference; they are mandatory policy for every project this skill scaffolds.
+
+The Event Loop section is also the note to add to an **existing** project's agent instructions when you work on loop-driven code there and the rule is missing (see [main-loop offload](../main-loop-offload.md)). Add it to `AGENTS.md`; only when the project has nothing but a legacy `CLAUDE.md`, add it there instead of migrating the file.
 
 ````markdown
 # {project} — Project Instructions
@@ -43,6 +45,13 @@ make print-deps       # Print required Fedora packages
 - Test files: `tests/test-*.c`
 - Run: `make test` or `LD_LIBRARY_PATH=build/debug ./build/debug/test-app`
 
+## Event Loop
+
+- The main-loop thread only dispatches callbacks and applies finished results. It never does I/O (file, network, IPC, subprocess, database), never waits (`_sync` calls, `g_usleep`, nested main-context iteration), and never does compute-intensive work (large parses, hashing, compression, big sorts).
+- That work runs on a worker thread: `GTask` + `g_task_run_in_thread()`, a libdex thread-pool scheduler (never blocking work in a fiber on the main scheduler), a bounded `GThreadPool`, or a dedicated I/O thread with its own `GMainContext`. Workers get copied inputs and never touch loop-owned state; the completion applies the result on the loop after re-checking the entity and generation.
+- This covers every loop callback: signal handlers, idles, timeouts, D-Bus methods, HTTP routes, MCP tool handlers (use deferred tools), and GTK actions. Moving a blocking call into `g_idle_add()` or a timeout does not fix it, and small or "fast" I/O is not an exception.
+- Every loop-facing operation that does I/O has a test that stalls the dependency and asserts that a heartbeat on the loop keeps firing.
+
 ## Workflow
 
 - Work happens in a git worktree under `trees/<name>` on its own branch (`git worktree add trees/<name> -b <branch> master`), never in the main checkout.
@@ -78,4 +87,4 @@ One bump per landing, the highest kind it contains: an integration that merges s
 - Tag only a commit whose `config.mk` matches the tag, after its build and tests pass; never move or delete a pushed tag; a broken release is fixed by the next micro.
 ````
 
-Adapt the Key Files list to the selected mode; keep Workflow and Versioning intact. A project whose roadmap has no milestone versions drops only the "Milestones set the minor" bullet.
+Adapt the Key Files list to the selected mode; keep Event Loop, Workflow, and Versioning intact. A project whose roadmap has no milestone versions drops only the "Milestones set the minor" bullet.
